@@ -20,7 +20,7 @@ export function runUndo(work: Promise<unknown>) {
   work.catch(() => toast("Gagal membatalkan. Periksa koneksi, lalu coba lagi."));
 }
 
-const actionClass = "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-[2px] px-3 text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[#F7DED3] underline-offset-4 hover:underline";
+const actionClass = "inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full bg-white/12 px-3.5 text-[0.8125rem] font-semibold text-white hover:bg-white/20";
 
 export function Toaster() {
   const [current, setCurrent] = useState<ToastData | null>(null);
@@ -46,7 +46,7 @@ export function Toaster() {
       className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
       {current && (
         <div key={current.id}
-          className="toast-in pointer-events-auto flex w-full max-w-[528px] min-w-0 items-center gap-1 rounded-[4px] border-[1.5px] border-ink bg-navy py-1 pr-1 pl-4 text-sm text-white shadow-[4px_4px_0_var(--color-ink)]">
+          className="toast-in pointer-events-auto flex w-full max-w-[528px] min-w-0 items-center gap-1.5 rounded-[20px] bg-night py-1.5 pr-1.5 pl-4 text-sm text-white">
           <span className="min-w-0 flex-1 py-1.5">{current.message}</span>
           {current.actions.map((a) => "href" in a ? (
             <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" onClick={() => setCurrent(null)} className={actionClass}>
@@ -58,7 +58,7 @@ export function Toaster() {
             </button>
           ))}
           <button type="button" onClick={() => setCurrent(null)} aria-label="Tutup"
-            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[2px] text-white/75 hover:text-white">
+            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-white/75 hover:bg-white/12 hover:text-white">
             <IconClose width={16} height={16} />
           </button>
         </div>

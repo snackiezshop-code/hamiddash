@@ -76,7 +76,7 @@ export function PromiseButton({ target, className = "btn-secondary btn-sm", labe
                 <input id={`promise-${t.roomId}`} name="date" type="date" required min={todayYmd}
                   defaultValue={t.current ? ymd(t.current.date) : ""} className="field num" />
               </div>
-              {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+              {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
               <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">{t.current ? "Pindahkan janji" : "Simpan janji"}</SubmitButton>
             </form>
             {t.current && (

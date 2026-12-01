@@ -87,7 +87,7 @@ function RentList({ items }: { items: DueReminder[] }) {
         return (
           <li key={`${r.roomNumber}-${r.year}-${r.month}`} className="py-2">
             <div className="flex min-h-14 items-center gap-3">
-              <span aria-hidden className={`num grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink text-base font-medium ${late ? "bg-orange text-white" : r.daysUntilDue === 0 ? "bg-butter" : "bg-card"}`}>
+              <span aria-hidden className={`num grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-base font-medium ${r.daysUntilDue <= 0 ? "bg-orange text-white" : "bg-paper"}`}>
                 {r.roomNumber}
               </span>
               <div className="min-w-0 flex-1">
@@ -116,7 +116,7 @@ function RentList({ items }: { items: DueReminder[] }) {
             </div>
             <details className="pl-14">
               <summary className="eyebrow inline-flex min-h-11 cursor-pointer items-center text-ink-soft hover:text-ink">Lihat pesan</summary>
-              <p className="rounded-[4px] border-[1.5px] border-dashed border-ink/40 px-4 py-3 text-sm whitespace-pre-line">{r.text}</p>
+              <p className="rounded-[16px] border border-line px-4 py-3 text-sm whitespace-pre-line">{r.text}</p>
             </details>
           </li>
         );

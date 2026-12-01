@@ -42,7 +42,7 @@ export function ExpenseList({ expenses, periodLabel, editable }: { expenses: Exp
   }
   const groups = [...byName.values()].sort((a, b) => b.total - a.total);
 
-  const row = "-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-cream";
+  const row = "-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-cream";
 
   return (
     <>
@@ -113,7 +113,7 @@ function ExpenseSheet({ expense, periodLabel, editable, onClose }: {
             <div className="num text-3xl font-medium tracking-tight">{rupiah(e.amount)}</div>
             <p className="text-sm font-medium break-words whitespace-pre-line">{titleOf(e)}</p>
           </div>
-          <dl className="divide-y divide-line border-y-[1.5px] border-ink text-sm">
+          <dl className="divide-y divide-line border-y border-line text-sm">
             {[
               ["Kategori", expenseCategoryName(e)],
               ["Buku kas", periodLabel],
@@ -164,7 +164,7 @@ function ExpenseSheet({ expense, periodLabel, editable, onClose }: {
             <AmountInput id="exp-edit-amount" name="amount" defaultValue={e.amount} required
               pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="field num" />
           </Field>
-          {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+          {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setEditing(false)} className="btn-secondary flex-1">Batal</button>
             <SubmitButton className="btn-primary flex-1" pendingText="Menyimpan…">Simpan</SubmitButton>

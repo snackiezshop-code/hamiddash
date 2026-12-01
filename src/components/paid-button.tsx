@@ -28,7 +28,7 @@ export function PaidButton({ incomeId, roomNumber, className = "" }: { incomeId:
   });
   return (
     <button type="button" onClick={pay} disabled={pending} aria-label={`Tandai kamar ${roomNumber} lunas`} title="Tandai lunas"
-      className={`press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[4px] border-[1.5px] border-ink bg-navy text-white shadow-[2px_2px_0_var(--color-ink)] hover:bg-navy-hover disabled:opacity-60 ${className}`}>
+      className={`press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-navy text-white hover:bg-navy-hover disabled:opacity-60 ${className}`}>
       {pending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden /> : <IconCheck width={20} strokeWidth={2.4} />}
     </button>
   );

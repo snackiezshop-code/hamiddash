@@ -46,7 +46,7 @@ export function RoomSearch({ rooms }: { rooms: SearchRoom[] }) {
 
   return (
     <div ref={ref} className="relative w-full">
-      <label className="flex h-12 items-center gap-2 rounded-[4px] border-[1.5px] border-ink bg-card px-3.5 transition-shadow focus-within:shadow-[3px_3px_0_var(--color-ink)]">
+      <label className="flex h-12 items-center gap-2 rounded-[12px] border border-line bg-paper px-3.5 transition-shadow focus-within:border-ink">
         <IconSearch width={18} height={18} className="shrink-0 text-ink-soft" />
         <input
           type="search"
@@ -82,7 +82,7 @@ export function RoomSearch({ rooms }: { rooms: SearchRoom[] }) {
 
       {open && query.trim() !== "" && (
         <ul id="room-search-results" role="listbox"
-          className="absolute z-40 mt-2 max-h-80 w-full overflow-y-auto rounded-[4px] border-[1.5px] border-ink bg-card py-1 shadow-[4px_4px_0_var(--color-ink)]">
+          className="absolute z-40 mt-2 max-h-80 w-full overflow-y-auto rounded-[12px] border border-line bg-paper py-1">
           {results.length === 0 ? (
             <li className="px-4 py-3 text-sm text-ink-soft">Tidak ditemukan</li>
           ) : results.map((r, i) => (

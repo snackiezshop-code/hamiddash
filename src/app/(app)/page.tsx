@@ -1,7 +1,8 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { db } from "@/lib/db";
 import { ensureCurrentPeriod, getLatestPeriod, summarize } from "@/lib/cashbook";
-import { MONTHS, MONTHS_SHORT, STATUS_LABEL, TZ, formatDate, periodLabel, periodSlug, properName, rupiah, rupiahShort, todayJakarta } from "@/lib/format";
+import { MONTHS, MONTHS_SHORT, STATUS_LABEL, TZ, formatDate, periodLabel, periodSlug, properName, rupiah, todayJakarta } from "@/lib/format";
 import { drawerRoomInclude, toDrawerRoom } from "@/lib/rooms";
 import { dueLabel as transferWhen, dueOrder, isDue, transferDue } from "@/lib/transfers";
 import { dueReminders } from "@/lib/reminders";
@@ -17,11 +18,21 @@ import { TransferToggle } from "@/components/transfer-toggle";
 import { RoomDrawerProvider, RoomLink } from "@/components/room-drawer";
 import { CollectCard, type CollectItem } from "@/components/collect-card";
 import { PaidButton } from "@/components/paid-button";
-import { WaButton } from "@/components/ui";
+import { Money, WaButton } from "@/components/ui";
 import { IconCheck, IconChevronRight } from "@/components/icons";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+// Key under the room grid: each swatch is a miniature of the tile it explains.
+const ROOM_LEGEND: { label: string; className: string; style?: CSSProperties }[] = [
+  { label: "Lunas", className: "bg-navy" },
+  { label: "Jatuh tempo", className: "bg-orange" },
+  { label: "Belum bayar", className: "bg-blush" },
+  { label: "Tahunan", className: "bg-navy", style: { backgroundImage: "repeating-linear-gradient(135deg, transparent 0 2px, rgb(255 255 255 / 0.45) 2px 3px)" } },
+  { label: "Kosong", className: "bg-card" },
+  { label: "Rusak", className: "", style: { background: "repeating-linear-gradient(135deg, var(--color-card) 0 2px, var(--color-ink) 2px 3px)" } },
+];
 
 export default async function DashboardPage() {
   await ensureCurrentPeriod();
@@ -58,6 +69,8 @@ export default async function DashboardPage() {
   const pct = rentRooms.length ? Math.round((rentPaid / rentRooms.length) * 100) : 0;
 
   // Rent due today or already late, most late first. Rows in the current cash book can be marked paid here.
+  // Rooms whose rent is due today or late: the only ones drawn orange in the room grid.
+  const urgentRooms = new Set(rent.filter((r) => r.daysUntilDue <= 0).map((r) => r.roomNumber));
   const incomeByRoom = new Map(unpaid.map((r) => [r.room.number, r.id]));
   const collect: CollectItem[] = rent
     .filter((r) => r.daysUntilDue <= 0)
@@ -97,10 +110,36 @@ export default async function DashboardPage() {
 
   return (
     <RoomDrawerProvider rooms={rooms.map((r) => toDrawerRoom(r, promises, annual))}>
-      <header className="mb-5">
-        <p className="eyebrow text-ink-soft">{HARI[now.getUTCDay()]} / {now.getUTCDate()} {MONTHS_SHORT[now.getUTCMonth()]}</p>
-        <h1 className="h-display mt-1.5 text-[1.85rem] leading-[1.08]">Selamat {greeting},<br />Admin.</h1>
-      </header>
+      {/* The night band: greeting and the numbers that matter, ending on one white pill. Cobalt marks the
+          one card to act on (Tagih sekarang); everything else is raised black. */}
+      <section className="band -mt-5 mb-6 pt-3 pb-7" aria-label="Ringkasan bulan ini">
+        <p className="eyebrow text-white/72">{HARI[now.getUTCDay()]} / {now.getUTCDate()} {MONTHS_SHORT[now.getUTCMonth()]}</p>
+        <h1 className="h-display mt-2 text-[2.5rem] leading-[0.95]">Selamat {greeting},<br />Admin.</h1>
+
+        {latest && summary && (
+          <>
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_6.75rem] gap-3">
+              <Link href={`/kas/${slug}?tab=rent`} className="night-card press flex min-h-[10.5rem] flex-col justify-between hover:bg-night-hover">
+                <span className="num text-[4.75rem] leading-[0.85] font-medium tracking-[-0.05em]">{pad2(unpaid.length)}</span>
+                <span className="eyebrow text-white/72">{unpaid.length ? "Kamar belum bayar" : "Semua kamar lunas"}</span>
+              </Link>
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-1 flex-col justify-between rounded-[20px] bg-cobalt p-3 text-white">
+                  <span className="num text-[1.65rem] leading-none font-medium tracking-[-0.03em]">{collect.length}</span>
+                  <span className="eyebrow">Tagih sekarang</span>
+                </div>
+                <Link href="/pengingat" className="night-card press flex flex-1 flex-col justify-between p-3 hover:bg-night-hover">
+                  <span className={`num text-[1.65rem] leading-none font-medium tracking-[-0.03em] ${lateCount ? "text-orange-night" : ""}`}>{lateCount}</span>
+                  <span className="eyebrow text-white/72">Pengingat telat</span>
+                </Link>
+              </div>
+            </div>
+            {collect.length > 0
+              ? <a href="#collect-title" className="btn-primary mt-4 w-full">Tagih {collect.length} kamar sekarang</a>
+              : <Link href={`/kas/${slug}`} className="btn-primary mt-4 w-full">Buka buku kas</Link>}
+          </>
+        )}
+      </section>
 
       {needsNewPeriod && (
         <form action={startPeriod} className="card mb-4 bg-butter">
@@ -116,31 +155,13 @@ export default async function DashboardPage() {
 
       {latest && summary && (
         <>
-          {/* Hero: navy holds the number to act on; the two small cards say how urgent it is. */}
-          <section className="grid grid-cols-[minmax(0,1fr)_6.75rem] gap-3" aria-label="Ringkasan bulan ini">
-            <Link href={`/kas/${slug}?tab=rent`} className="card press flex min-h-[10.5rem] flex-col justify-between bg-navy text-white">
-              <span className="num text-[4.75rem] leading-[0.85] font-medium tracking-[-0.04em]">{pad2(unpaid.length)}</span>
-              <span className="eyebrow">{unpaid.length ? "Kamar belum bayar" : "Semua kamar lunas"}</span>
-            </Link>
-            <div className="flex flex-col gap-3">
-              <div className="card flex flex-1 flex-col justify-between bg-orange p-3 text-white">
-                <span className="num text-[1.65rem] leading-none font-medium">{collect.length}</span>
-                <span className="eyebrow">Tagih sekarang</span>
-              </div>
-              <Link href="/pengingat" className="card press flex flex-1 flex-col justify-between p-3">
-                <span className={`num text-[1.65rem] leading-none font-medium ${lateCount ? "text-orange-text" : ""}`}>{lateCount}</span>
-                <span className="eyebrow">Pengingat telat</span>
-              </Link>
-            </div>
-          </section>
-
-          <section className="mt-3 grid grid-cols-2 gap-3" aria-label="Uang">
+          <section className="grid grid-cols-2 gap-3" aria-label="Uang">
             <Link href={`/kas/${slug}`} className="card press p-3.5">
-              <span className="num block text-[1.35rem] leading-none font-medium">{rupiahShort(summary.closingBalance)}</span>
+              <Money short value={summary.closingBalance} className="block text-[1.35rem] leading-none font-medium" />
               <span className="eyebrow mt-2 block text-ink-soft">Saldo kas</span>
             </Link>
             <Link href={`/kas/${slug}?tab=rent`} className="card press p-3.5">
-              <span className="num block text-[1.35rem] leading-none font-medium">{rupiahShort(unpaidTotal)}</span>
+              <Money short value={unpaidTotal} className="block text-[1.35rem] leading-none font-medium" />
               <span className="eyebrow mt-2 block text-ink-soft">Masih ditunggu</span>
             </Link>
           </section>
@@ -182,7 +203,7 @@ export default async function DashboardPage() {
                   return (
                     <li key={r.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 py-2">
                       <span className="flex min-w-[10rem] flex-1 items-center gap-3">
-                        <span className="num grid h-10 w-10 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-card text-sm font-medium" aria-hidden>{r.number}</span>
+                        <span className="num grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper text-sm font-medium" aria-hidden>{r.number}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{properName(r.tenant!.name)}</span>
                           <span className="num text-xs">
@@ -201,36 +222,49 @@ export default async function DashboardPage() {
                   );
                 })}
               </ul>
-              <p className="mt-1 text-xs text-butter-deep">Tidak ditagih sampai tanggal janji; kamu diingatkan pada harinya. Ikon WhatsApp mengirim pengingat janjinya.</p>
+              <p className="note note-butter mt-2 text-xs">Tidak ditagih sampai tanggal janji; kamu diingatkan pada harinya. Ikon WhatsApp mengirim pengingat janjinya.</p>
             </section>
           )}
         </>
       )}
 
       <section className="mt-8" aria-labelledby="rooms-title">
-        <div className="flex items-center justify-between border-b-[1.5px] border-ink">
-          <h2 id="rooms-title" className="eyebrow">Status kamar</h2>
-          <Link href="/kamar" className="eyebrow inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4">Semua kamar</Link>
+        <div className="flex items-center justify-between">
+          <h2 id="rooms-title" className="text-lg font-medium tracking-[-0.02em]">Status kamar</h2>
+          <Link href="/kamar" className="btn-secondary btn-sm">Semua kamar</Link>
         </div>
         <div className="mt-3 grid grid-cols-8 gap-1.5">
           {rooms.map((r) => {
             const yearly = annual.get(r.id);
-            // Yearly rooms: striped navy while paid up, orange once the renewal or the rest is due.
+            // Yearly rooms: striped navy while paid up, striped like any owing room once the renewal or the rest is due.
             const yearlyDue = Boolean(yearly && (yearly.partial || yearly.daysUntilDue <= 0));
             const paid = r.status === "LUNAS" || (r.status === "TAHUNAN" && !yearlyDue);
+            // Orange only for rent due today or late (the same rooms as Tagih sekarang); owing but not
+            // yet due is blush (Mercury pattern, see DESIGN.md).
+            const owing = r.status === "TUNDA_BAYAR" || yearlyDue;
+            const urgent = owing && (urgentRooms.has(r.number) || Boolean(yearly && yearly.daysUntilDue <= 0));
+            const stripe = urgent || paid ? "rgb(255 255 255 / 0.28)" : "rgb(163 44 11 / 0.18)";
             return (
               <RoomLink key={r.id} roomNumber={r.number}
-                aria-label={`Kamar ${r.number}, ${r.tenant ? properName(r.tenant.name) : "tanpa penghuni"}, ${STATUS_LABEL[r.status]}`}
-                className={`num grid aspect-square min-h-9 place-items-center rounded-[3px] border-[1.5px] border-ink text-[0.8rem] font-medium transition-transform active:scale-90 ${
-                  paid ? "bg-navy text-white" : r.status === "TUNDA_BAYAR" || yearlyDue ? "bg-orange text-white" : "bg-card"}`}
+                aria-label={`Kamar ${r.number}, ${r.tenant ? properName(r.tenant.name) : "tanpa penghuni"}, ${STATUS_LABEL[r.status]}${urgent ? ", jatuh tempo" : ""}`}
+                className={`num grid aspect-square min-h-9 place-items-center rounded-[12px] text-[0.8rem] font-medium transition-transform active:scale-90 ${
+                  paid ? "bg-navy text-white" : urgent ? "bg-orange text-white" : owing ? "bg-blush text-blush-deep" : "bg-card"}`}
                 style={r.status === "RUSAK" ? { background: "repeating-linear-gradient(135deg, var(--color-card) 0 4px, var(--color-ink) 4px 5.5px)" }
-                  : r.status === "TAHUNAN" ? { backgroundImage: "repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.28) 5px 7px)" } : undefined}>
+                  : r.status === "TAHUNAN" ? { backgroundImage: `repeating-linear-gradient(135deg, transparent 0 5px, ${stripe} 5px 7px)` } : undefined}>
                 <span className={r.status === "RUSAK" ? "bg-card px-0.5" : ""}>{r.number}</span>
               </RoomLink>
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-ink-soft">Navy lunas · oranye belum bayar · garis-garis tahunan · putih kosong · arsir rusak. Ketuk kamar untuk aksi cepat.</p>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-soft" aria-label="Arti warna kamar">
+          {ROOM_LEGEND.map((l) => (
+            <li key={l.label} className="inline-flex items-center gap-1.5">
+              <span aria-hidden className={`h-3 w-3 shrink-0 rounded-[4px] ring-1 ring-inset ring-ink/15 ${l.className}`} style={l.style} />
+              {l.label}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-xs text-ink-soft">Ketuk kamar untuk aksi cepat.</p>
       </section>
 
       {endingLeases.length > 0 && (
@@ -255,27 +289,40 @@ export default async function DashboardPage() {
       )}
 
       <section className="mt-8" aria-labelledby="next-title">
-        <div className="flex items-center justify-between border-b-[1.5px] border-ink">
-          <h2 id="next-title" className="eyebrow">Berikutnya</h2>
-          <Link href="/pengingat" className="eyebrow inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4">Semua pengingat</Link>
+        <div className="flex items-center justify-between">
+          <h2 id="next-title" className="text-lg font-medium tracking-[-0.02em]">Berikutnya</h2>
+          <Link href="/pengingat" className="btn-secondary btn-sm">Semua pengingat</Link>
         </div>
         {upcoming.length === 0 ? (
           <p className="py-4 text-sm text-ink-soft">Tidak ada pengingat. Tambah dari menu AD.</p>
         ) : (
-          <ol>
+          // A timeline (The Verge pattern, see DESIGN.md): the date on a left rail, a square node per
+          // item on a dashed line. Items on the same day share one date; orange marks due or late.
+          <ol className="pt-3">
             {upcoming.map((u, k) => {
               const days = daysUntil(u.dueDate, now);
+              const date = u.dueDate ? u.dueDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: TZ }) : "Tanpa tanggal";
+              const prev = k > 0 ? upcoming[k - 1].dueDate?.getTime() ?? null : undefined;
+              const sameDay = prev !== undefined && prev === (u.dueDate?.getTime() ?? null);
+              const due = days !== null && days <= 0;
+              const last = k === upcoming.length - 1;
               return (
-                <li key={u.id} className="border-b border-line">
-                  <Link href="/pengingat" className="flex min-h-14 items-center gap-3 py-2">
-                    <span className="num w-6 shrink-0 text-sm text-ink-soft">{pad2(k + 1)}</span>
-                    <span className="min-w-0 flex-1">
+                <li key={u.id}>
+                  <Link href="/pengingat" className="grid min-h-14 grid-cols-[3.75rem_0.75rem_minmax(0,1fr)_auto] gap-x-3 rounded-[12px] hover:bg-card">
+                    <span className={`eyebrow num pt-[0.3rem] ${days !== null && days < 0 ? "text-orange-text" : days === 0 ? "text-ink" : "text-ink-soft"}`}>
+                      {sameDay ? <span className="sr-only">{date}</span> : date}
+                    </span>
+                    <span aria-hidden className="flex flex-col items-center">
+                      <span className={`mt-[0.3rem] h-3 w-3 shrink-0 rounded-full ${due ? "bg-orange" : "bg-paper ring-2 ring-inset ring-ink"}`} />
+                      {!last && <span className="mt-1 w-0 flex-1 border-l-2 border-line" />}
+                    </span>
+                    <span className="min-w-0 pb-4">
                       <span className="block truncate font-medium">{u.title}</span>
                       <span className={`text-xs ${days !== null && days < 0 ? "font-semibold text-orange-text" : "text-ink-soft"}`}>
-                        {[u.amount ? rupiah(u.amount) : null, days !== null && days > 1 ? formatDate(u.dueDate) : reminderDueLabel(days)].filter(Boolean).join(" · ")}
+                        {[u.amount ? rupiah(u.amount) : null, days !== null ? reminderDueLabel(days) : null].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <IconChevronRight width={16} className="shrink-0 text-ink-soft" />
+                    <IconChevronRight width={16} className="mt-[0.3rem] shrink-0 text-ink-soft" />
                   </Link>
                 </li>
               );
@@ -296,7 +343,7 @@ export default async function DashboardPage() {
               <li key={t.id}>
                 <TransferToggle variant="pill" id={t.id} sent={t.isSent} amount={t.amount ?? t.recipient.monthlyAmount} name={t.recipient.name}
                   className="flex min-h-11 w-full cursor-pointer items-center gap-3 text-left disabled:opacity-60">
-                  <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center border-[1.5px] border-ink ${t.isSent ? "bg-navy text-white" : "bg-card"}`}>
+                  <span aria-hidden className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${t.isSent ? "bg-navy text-white" : "bg-paper ring-2 ring-inset ring-ink/25"}`}>
                     {t.isSent && <IconCheck width={14} strokeWidth={2.6} />}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{t.recipient.name}</span>
@@ -310,7 +357,7 @@ export default async function DashboardPage() {
       )}
 
       {latest && (
-        <Link href={`/kas/${slug}`} className="btn-primary press mt-6 min-h-16 w-full text-[0.8rem]">
+        <Link href={`/kas/${slug}`} className="btn-primary mt-6 w-full">
           Buka buku kas {MONTHS[latest.month - 1]}
         </Link>
       )}

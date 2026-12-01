@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "HamidKost",
     start_url: "/",
     display: "standalone",
-    background_color: "#ECE7DD",
-    theme_color: "#ECE7DD",
+    background_color: "#000000",
+    theme_color: "#000000",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

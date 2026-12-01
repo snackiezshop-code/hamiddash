@@ -9,7 +9,7 @@ import {
 import {
   addAdditionalIncome, deleteAdditionalIncome, startPeriod, updateRoomIncome,
 } from "@/app/actions";
-import { Empty, PageHeader, Section, StatCard, WaButton } from "@/components/ui";
+import { Empty, Money, PageHeader, Section, StatCard, WaButton } from "@/components/ui";
 import { BankAccount } from "@/components/bank";
 import { AmountInput, AutoSubmitAmount, ConfirmButton, SubmitButton } from "@/components/forms";
 import { ExpenseList } from "@/components/expense-list";
@@ -60,7 +60,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
     monthOptions.unshift({ value: slug, label: `${label} (${canStart ? "belum dimulai" : "tidak ada"})` });
   }
 
-  const step = "press grid h-12 w-12 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-card shadow-[2px_2px_0_var(--color-ink)] hover:bg-cream";
+  const step = "press grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card hover:bg-cream";
   const nav = (
     <div className="mb-4 flex items-center gap-2">
       {prevOpen ? (
@@ -149,16 +149,16 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
         <div className="flex flex-col gap-4">
           <section className="card bg-navy text-white" aria-labelledby="closing-title">
             <h2 id="closing-title" className="eyebrow">Saldo akhir · {label}</h2>
-            <p className="num mt-3 text-[2.4rem] leading-none font-medium tracking-[-0.03em] break-words">{rupiah(s.closingBalance)}</p>
+            <p className="mt-3 text-[2.4rem] leading-none font-medium break-words"><Money value={s.closingBalance} /></p>
             <p className="mt-3 text-sm text-white/85">
               Arus kas bersih <span className="num font-semibold text-white">{s.netFlow >= 0 ? "+" : ""}{rupiah(s.netFlow)}</span> dari saldo awal <span className="num">{rupiah(s.openingBalance)}</span>
             </p>
           </section>
 
           <div className="grid grid-cols-2 gap-3">
-            <StatCard tone="white" label="Pemasukan" value={rupiah(s.incomeTotal)}
+            <StatCard tone="white" label="Pemasukan" value={<Money value={s.incomeTotal} />}
               footer={<span className="text-ink-soft">Sewa {rupiah(s.roomTotal)} · lain {rupiah(s.additionalTotal)}</span>} />
-            <StatCard tone="white" label="Pengeluaran" value={rupiah(s.expenseTotal)}
+            <StatCard tone="white" label="Pengeluaran" value={<Money value={s.expenseTotal} />}
               footer={<span className="text-ink-soft">{period.expenses.length} transaksi</span>} />
           </div>
 
@@ -175,7 +175,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                   <dd className="num">{rupiah(v as number)}</dd>
                 </div>
               ))}
-              <div className="flex min-h-12 items-center justify-between gap-3 border-t-[1.5px] border-ink font-semibold">
+              <div className="flex min-h-12 items-center justify-between gap-3 border-t border-line font-semibold">
                 <dt>Saldo akhir</dt>
                 <dd className="num">{rupiah(s.closingBalance)}</dd>
               </div>
@@ -195,7 +195,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                     <form action={deleteAdditionalIncome}>
                       <input type="hidden" name="id" value={a.id} />
                       <ConfirmButton message={`Hapus "${a.description}"?`} aria-label={`Hapus ${a.description}`}
-                        className="grid h-11 w-11 cursor-pointer place-items-center rounded-[4px] text-ink-soft hover:bg-blush hover:text-blush-deep">
+                        className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-soft hover:bg-blush hover:text-blush-deep">
                         <IconTrash width={18} />
                       </ConfirmButton>
                     </form>
@@ -203,7 +203,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                 ))}
               </ul>
             )}
-            <form action={addAdditionalIncome} className="mt-4 grid grid-cols-2 gap-2 border-t-[1.5px] border-ink pt-4">
+            <form action={addAdditionalIncome} className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
               <input type="hidden" name="periodId" value={period.id} />
               <input name="description" required placeholder="Keterangan" aria-label="Keterangan" className="field col-span-2" />
               <input name="source" placeholder="Sumber" aria-label="Sumber" className="field" />
@@ -228,7 +228,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                     <input type="hidden" name="incomeId" value={inc.id} />
                     <div className="flex items-center gap-2">
                       <Link href={`/kamar/${inc.room.number}`} className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="num grid h-10 w-10 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink text-sm font-medium" aria-hidden>{inc.room.number}</span>
+                        <span className="num grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-paper text-sm font-medium" aria-hidden>{inc.room.number}</span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">Kamar {inc.room.number}</span>
                           <span className="block truncate text-xs text-ink-soft">{name ?? "Tanpa penghuni"}</span>
@@ -245,9 +245,9 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                     </div>
                     <div className="flex items-center gap-2">
                       <SelectPill name="status" autoSubmit defaultValue={inc.status} ariaLabel={`Status kamar ${inc.room.number}`}
-                        className="min-w-0 flex-1" tone={`border-[1.5px] border-ink ${TONE_CLASS[STATUS_TONE[inc.status]]}`}
+                        className="min-w-0 flex-1" tone={TONE_CLASS[STATUS_TONE[inc.status]]}
                         options={STATUS_OPTIONS.map((st) => ({ value: st, label: STATUS_LABEL[st] }))} />
-                      <label className="flex min-h-11 w-36 shrink-0 items-center rounded-[4px] border-[1.5px] border-ink bg-card px-3 focus-within:shadow-[3px_3px_0_var(--color-ink)]">
+                      <label className="flex min-h-11 w-36 shrink-0 items-center rounded-[12px] border border-line bg-paper px-3 focus-within:border-ink">
                         <span className="mr-1 text-xs text-ink-soft">Rp</span>
                         <AutoSubmitAmount name="amount" defaultValue={inc.amount} aria-label={`Jumlah kamar ${inc.room.number}`}
                           className="num w-full min-w-0 bg-transparent text-right text-sm outline-none!" />
@@ -261,7 +261,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
           {yearlyRooms.length > 0 && (
             <p className="mt-2 text-xs text-ink-soft">Kamar {yearlyRooms.join(", ")} bayar tahunan; pembayarannya tercatat di Ringkasan → Pemasukan lain.</p>
           )}
-          <div className="mt-2 flex min-h-12 items-center justify-between border-t-[1.5px] border-ink text-sm font-semibold">
+          <div className="mt-2 flex min-h-12 items-center justify-between border-t border-line text-sm font-semibold">
             <span>Total sewa kamar</span>
             <span className="num">{rupiah(s.roomTotal)}</span>
           </div>
@@ -276,7 +276,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
           {period.expenses.length === 0 ? <Empty>Belum ada pengeluaran. Tambah di sini, atau centang transfer yang sudah dikirim.</Empty> : (
             <ExpenseList expenses={period.expenses} periodLabel={label} editable />
           )}
-          <div className="mt-2 flex min-h-12 items-center justify-between border-t-[1.5px] border-ink text-sm font-semibold">
+          <div className="mt-2 flex min-h-12 items-center justify-between border-t border-line text-sm font-semibold">
             <span>Total pengeluaran</span>
             <span className="num">{rupiah(s.expenseTotal)}</span>
           </div>

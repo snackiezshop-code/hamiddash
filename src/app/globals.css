@@ -1,43 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  /* Panel (2026-10 redesign): a cream desk of outlined cards with hard offset shadows.
-     Navy carries the one number or action that matters; orange-red marks what needs doing now.
-     Every text pairing below is checked for WCAG AA. */
-  --color-paper: #ECE7DD; /* page */
-  --color-card: #FAF8F3; /* card surface */
-  --color-ink: #14171C; /* text, borders, shadows */
-  --color-ink-soft: #55524B; /* secondary text: 6.4:1 on card, 5.6:1 on paper */
-  --color-line: #CBC5BA; /* hairline dividers inside cards (no text) */
-  --color-cream: #F1EDE5; /* subtle fill inside a card: inputs at rest, hover rows */
-  --color-cream-2: #E6E0D5; /* pressed fill, empty segments */
+  /* Revolut-style system (2026-12, option C; replaces Panel). Two modes: a black "night" band at the
+     top of every screen (header, page title, the numbers that matter) and a white catalogue below.
+     No shadows: depth comes from surface shifts. Pills for every button, tab and badge; 20px cards.
+     Cobalt is the one brand stamp; orange still means "due now". Every text pairing is WCAG AA. */
+  --color-paper: #FFFFFF; /* white catalogue canvas; also inputs and sheets */
+  --color-card: #F4F4F4; /* soft surface: cards, secondary buttons, tab rails on white */
+  --color-ink: #191C1F; /* text: 17:1 on paper */
+  --color-ink-soft: #505A63; /* secondary text: 7.0:1 on paper, 6.4:1 on card */
+  --color-line: #E2E2E7; /* hairline dividers (no text) */
+  --color-cream: #EBEBEE; /* hover fill on a card */
+  --color-cream-2: #E2E2E7; /* pressed fill, empty segments */
+  --color-faint: #C9C9CD; /* pressed white pill */
 
-  --color-navy: #1C2A3A; /* primary: white text 14:1 */
-  --color-navy-hover: #263850;
-  --color-orange: #D9390F; /* action-now fill: white text 4.6:1 */
-  --color-orange-text: #B8300C; /* orange as small text on card/paper: 5.7:1 */
+  /* The night band. Raised cards sit one step up; secondary text on night is white at 72%. */
+  --color-night: #000000;
+  --color-night-raised: #16181A; /* white text 17.8:1 */
+  --color-night-hover: #23262A;
 
-  /* Status tints for chips and badges. Each "-deep" is the text on its tint:
-     mint (paid) 11:1, blush (unpaid / late) 5.6:1, butter (today / soon) 6.9:1, peri (vacant / annual) 8.8:1. */
-  --color-mint: #DDE4EC;
-  --color-mint-deep: #1C2A3A;
-  --color-blush: #F7DED3;
+  /* "navy" is the name the code uses for the solid primary fill; in this system it is black. */
+  --color-navy: #000000; /* black pill buttons, paid tiles: white text 21:1 */
+  --color-navy-hover: #2B2E33;
+  --color-cobalt: #494FDF; /* the brand stamp, used once per screen: white text 6.1:1 */
+  --color-cobalt-deep: #3A40C4;
+  --color-orange: #D9390F; /* due today or late: white text 4.6:1 */
+  --color-orange-text: #B8300C; /* orange as small text: 6.1:1 on paper, 5.5:1 on card */
+  --color-orange-night: #FF8A65; /* orange as text on the night band: 9.1:1 on black */
+
+  /* Status tints for badges. Each "-deep" is the text on its tint:
+     mint (paid) 5.8:1, blush (unpaid / late) 5.9:1, butter (today / soon) 6.5:1, peri (vacant / annual) 9.4:1. */
+  --color-mint: #E6F4EA;
+  --color-mint-deep: #1E6B34;
+  --color-blush: #FBE4DC;
   --color-blush-deep: #A32C0B;
-  --color-butter: #F2E5C2;
-  --color-butter-deep: #5E480E;
-  --color-peri: #E4E1DA;
-  --color-peri-deep: #3D3A35;
+  --color-butter: #FBF0CF;
+  --color-butter-deep: #6B5210;
+  --color-peri: #EEEEF1;
+  --color-peri-deep: #3A3D40;
 
-  /* Older names still used by a few screens: terra = action-now, terra-strong = primary. */
+  /* Older names still used by a few screens: terra = due now, terra-strong = primary. */
   --color-terra: #D9390F;
-  --color-terra-strong: #1C2A3A;
-  --color-terra-soft: #F1EDE5;
+  --color-terra-strong: #000000;
+  --color-terra-soft: #F4F4F4;
   --color-flag: #B8300C;
-  /* Off-state switch track: 3.4:1 against its white knob. */
-  --color-track: #8f8a80;
+  /* Off-state switch track: 3.9:1 against its white knob. */
+  --color-track: #7A838B;
 
-  /* Space Grotesk everywhere: its squared grotesk shapes match the outlined-card look, and its
-     tabular figures keep rupiah columns aligned. */
+  /* Space Grotesk everywhere, set tight on display sizes (Revolut's Aeonik is not licensed here)
+     with tabular figures for rupiah columns. */
   --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space), ui-sans-serif, system-ui, sans-serif;
@@ -61,27 +72,38 @@
   --text-4xl: 2.5rem;
   --text-4xl--line-height: 3rem;
 
-  --radius-card: 4px;
+  --radius-card: 20px;
+
+  /* The only shadow in the system: floating panels (dropdowns, the notification list) over content. */
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.16);
 }
 
+/* clip (not hidden) stops sideways scroll on phones without making a scroll container,
+   so the sticky header keeps working. It also hides the scrollbar sliver a full-bleed band adds. */
 html {
   color-scheme: light;
+  overflow-x: clip;
 }
 
 body {
+  overflow-x: clip;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: 0.01em;
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-/* Unlayered, so it outranks Tailwind's `outline-none`. */
+/* Unlayered, so it outranks Tailwind's `outline-none`. Cobalt on white, white on the night band. */
 :focus-visible {
-  outline: 2px solid var(--color-orange);
+  outline: 2px solid var(--color-cobalt);
   outline-offset: 3px;
+}
+:is(.band, .on-night) :focus-visible {
+  outline-color: var(--color-white);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,43 +142,105 @@ dialog.sheet[open]::backdrop {
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 
-/* The card: outlined with a hard offset shadow, so it reads as a solid object on the desk. */
-@utility card {
-  @apply rounded-[4px] border-[1.5px] border-ink bg-card p-4 shadow-[4px_4px_0_var(--color-ink)];
+/* The night band: full-bleed black from inside the 560px column, content kept on the column.
+   Every screen opens with one, joined to the black header. */
+@utility band {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  @apply bg-night text-white;
 }
-/* Anything tappable that looks like a card sinks into its shadow when pressed. */
+/* A card raised one step on the night band. */
+@utility night-card {
+  @apply rounded-[20px] bg-night-raised p-4 text-white;
+}
+
+/* The card: a soft grey surface on white, 20px corners, no border, no shadow. */
+@utility card {
+  @apply rounded-[20px] bg-card p-4;
+}
+/* Anything tappable that looks like a card gives a little when pressed. */
 @utility press {
-  @apply transition-[translate,box-shadow] duration-100 active:translate-x-[3px] active:translate-y-[3px] active:shadow-[1px_1px_0_var(--color-ink)];
+  @apply transition-transform duration-100 active:scale-[0.98];
 }
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-[4px] border-[1.5px] border-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] shadow-[3px_3px_0_var(--color-ink)] transition-[translate,box-shadow,background-color] duration-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-ink)] disabled:translate-0 disabled:opacity-50 disabled:shadow-none;
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 min-h-12 rounded-full px-5 py-2.5 text-sm font-semibold tracking-[0.015em] transition-[background-color,transform] duration-100 active:scale-[0.98] disabled:scale-100 disabled:opacity-50;
 }
-/* Navy: the one action per screen that moves things forward. */
+/* Black pill on white: the one action per screen that moves things forward. On the night band it
+   turns into a white pill (see the unlayered rules below). */
 @utility btn-primary {
   @apply btn bg-navy text-white hover:bg-navy-hover;
 }
+/* White pill with a hairline ring (Revolut outline button): reads on the white canvas and inside grey cards. */
 @utility btn-secondary {
-  @apply btn bg-card text-ink hover:bg-cream;
+  @apply btn bg-paper text-ink ring-1 ring-inset ring-line hover:bg-cream;
 }
 @utility btn-sm {
-  @apply min-h-11 px-3 py-1.5 text-[0.7rem] md:min-h-9;
+  @apply min-h-11 px-4 py-1.5 text-[0.8125rem] md:min-h-9;
 }
-/* Status chip: a small outlined uppercase tag, like a stamped label. */
+/* Badge: a soft tinted pill in sentence case. Give it a tint at the call site (bg-mint text-mint-deep, …). */
 @utility pill {
-  @apply inline-flex items-center gap-1 rounded-[3px] border-[1.5px] border-current px-1.5 py-0.5 text-[0.68rem] leading-tight font-semibold uppercase tracking-[0.08em] whitespace-nowrap;
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.8125rem] leading-tight font-semibold whitespace-nowrap ring-1 ring-current/15 ring-inset;
 }
 @utility field {
-  @apply w-full rounded-[4px] border-[1.5px] border-ink bg-card px-3.5 py-2.5 text-sm outline-none transition-shadow duration-100 focus:shadow-[3px_3px_0_var(--color-ink)];
+  @apply w-full min-h-14 rounded-[12px] border border-line bg-paper px-4 py-3 text-sm outline-none transition-colors duration-100 focus:border-ink;
 }
 @utility label {
-  @apply mb-1.5 block text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink-soft;
+  @apply mb-1.5 block text-[0.8125rem] font-medium text-ink-soft;
 }
-/* Section labels over a rule: small, uppercase, spaced. */
+/* Small section label in sentence case, slightly tracked. */
 @utility eyebrow {
-  @apply text-[0.68rem] leading-tight font-semibold uppercase tracking-[0.12em];
+  @apply text-[0.8125rem] leading-tight font-medium tracking-[0.015em];
 }
 @utility h-display {
-  @apply font-display font-medium tracking-[-0.02em];
+  @apply font-display font-medium tracking-[-0.035em];
+}
+
+/* Headline money (Stripe pattern): tight tabular digits, with "Rp" and the jt/rb suffix set smaller
+   and lighter so the eye lands on the figure. Use through <Money>. */
+@utility money {
+  @apply tracking-[-0.03em] tabular-nums;
+}
+@utility money-unit {
+  @apply text-[0.6em] font-normal tracking-normal opacity-75;
+}
+
+/* Callout: a soft tinted box with 12px corners. Set the text size where it is used.
+   Pair with one tone: note-butter (heads-up), note-blush (problem), note-mint, note-peri. */
+@utility note {
+  @apply rounded-[12px] px-3.5 py-2.5 leading-relaxed;
+}
+@utility note-butter {
+  @apply bg-butter text-butter-deep;
+}
+@utility note-blush {
+  @apply bg-blush text-blush-deep;
+}
+@utility note-mint {
+  @apply bg-mint text-mint-deep;
+}
+@utility note-peri {
+  @apply bg-peri text-peri-deep;
+}
+
+/* On the night band (or a whole screen marked .on-night, like Login) the buttons invert: primary becomes the white pill, secondary a raised dark
+   pill. Unlayered, so they win over the utilities above. */
+:is(.band, .on-night) .btn-primary {
+  background-color: var(--color-white);
+  color: var(--color-night);
+}
+:is(.band, .on-night) .btn-primary:hover {
+  background-color: var(--color-line);
+}
+:is(.band, .on-night) .btn-primary:active {
+  background-color: var(--color-faint);
+}
+:is(.band, .on-night) .btn-secondary {
+  background-color: var(--color-night-raised);
+  color: var(--color-white);
+  --tw-ring-color: transparent;
+}
+:is(.band, .on-night) .btn-secondary:hover {
+  background-color: var(--color-night-hover);
 }
 
 /* Toast: rises in from the bottom. */

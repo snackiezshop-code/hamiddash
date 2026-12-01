@@ -28,10 +28,11 @@ export default async function RoomDetailPage({ params }: PageProps<"/kamar/[numb
 
   return (
     <>
-      <Link href="/kamar" className="eyebrow mb-2 inline-flex min-h-11 items-center gap-1 text-ink-soft hover:text-ink">
-        <IconChevronLeft width={14} height={14} /> Semua kamar
-      </Link>
-      <PageHeader eyebrow={t ? properName(t.name) : "Tanpa penghuni"} title={`Kamar ${room.number}`} subtitle={<StatusPill status={room.status} />}
+      <PageHeader back={
+        <Link href="/kamar" className="eyebrow -ml-1 inline-flex min-h-11 items-center gap-1 text-white/72 hover:text-white">
+          <IconChevronLeft width={14} height={14} /> Semua kamar
+        </Link>
+      } eyebrow={t ? properName(t.name) : "Tanpa penghuni"} title={`Kamar ${room.number}`} subtitle={<StatusPill status={room.status} />}
         actions={<WaButton phone={t?.phone} label={t ? `Chat ${properName(t.name)}` : "Chat"} />} />
 
       <div className="flex flex-col gap-4">
@@ -40,7 +41,7 @@ export default async function RoomDetailPage({ params }: PageProps<"/kamar/[numb
           {/* The status this form opened with: left as is, saving keeps whatever the room's status is by then. */}
           <input type="hidden" name="statusShown" value={room.status} />
           <div>
-            <h2 className="eyebrow mb-3 border-b-[1.5px] border-ink pb-2">Kamar</h2>
+            <h2 className="eyebrow mb-3 border-b border-line pb-2">Kamar</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <span className="label">Status</span>
@@ -63,7 +64,7 @@ export default async function RoomDetailPage({ params }: PageProps<"/kamar/[numb
           </div>
 
           <div>
-            <h2 className="eyebrow mb-3 border-b-[1.5px] border-ink pb-2">Penghuni</h2>
+            <h2 className="eyebrow mb-3 border-b border-line pb-2">Penghuni</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="tenantName">Nama</label>

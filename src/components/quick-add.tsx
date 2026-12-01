@@ -68,8 +68,8 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
           {actions.map((a) => (
             <li key={a.kind}>
               <button type="button" onClick={() => open(a.kind)}
-                className="card press flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left shadow-[3px_3px_0_var(--color-ink)] hover:bg-cream">
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink text-ink ${a.tone}`} aria-hidden>
+                className="card press flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left hover:bg-cream">
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink ${a.tone}`} aria-hidden>
                   <a.icon width={20} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -89,7 +89,7 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
           await updateRoomIncome(fd);
         }}>
         {data.unpaid.length === 0 ? (
-          <p className="rounded-[4px] border-[1.5px] border-ink bg-mint px-4 py-5 text-center text-sm font-medium text-mint-deep">
+          <p className="rounded-[16px] bg-mint px-4 py-5 text-center text-sm font-medium text-mint-deep">
             Tidak ada yang perlu dicatat: semua kamar sudah bayar untuk {data.period?.label ?? "bulan ini"}.
           </p>
         ) : (
@@ -99,7 +99,7 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
 
       <FormSheet open={kind === "tenant"} onClose={close} title="Tambah penghuni" submitLabel="Simpan penghuni" action={addTenant} canSubmit={data.vacantRooms.length > 0}>
         {data.vacantRooms.length === 0 ? (
-          <p className="rounded-[4px] border-[1.5px] border-dashed border-ink/40 px-4 py-5 text-center text-sm text-ink-soft">
+          <p className="rounded-[16px] border border-line px-4 py-5 text-center text-sm text-ink-soft">
             Semua kamar sudah terisi. Keluarkan penghuni dulu dari halaman Kamar.
           </p>
         ) : (
@@ -129,7 +129,7 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
 
       <FormSheet open={kind === "expense"} onClose={close} title="Catat pengeluaran" submitLabel="Simpan pengeluaran" action={addExpense} canSubmit={Boolean(expensePeriodId)}>
         {!expensePeriodId ? (
-          <p className="rounded-[4px] border-[1.5px] border-dashed border-ink/40 px-4 py-5 text-center text-sm text-ink-soft">
+          <p className="rounded-[16px] border border-line px-4 py-5 text-center text-sm text-ink-soft">
             Belum ada buku kas. Mulai buku kas bulan ini dari halaman Ringkasan.
           </p>
         ) : (

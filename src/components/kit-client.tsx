@@ -7,11 +7,11 @@ import { useFormStatus } from "react-dom";
 import { IconCheck, IconChevronDown, IconClose, type AppIcon } from "./icons";
 import { errorDetails, reportClientIssue } from "@/lib/client-log";
 
-// Square outlined buttons for sheet headers: card = secondary (close/back), navy = primary (confirm).
+// Round buttons for sheet headers: soft grey = secondary (close/back), black = primary (confirm).
 export function HeaderButton({ variant, className = "", children, ...rest }: ComponentProps<"button"> & { variant: "soft" | "solid" }) {
   return (
     <button type="button" {...rest}
-      className={`press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[4px] border-[1.5px] border-ink shadow-[2px_2px_0_var(--color-ink)] disabled:opacity-50 ${
+      className={`press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full disabled:opacity-50 ${
         variant === "soft"
           ? "bg-card text-ink hover:bg-cream"
           : "bg-navy text-white hover:bg-navy-hover"
@@ -75,9 +75,9 @@ export function Sheet({ open, onClose, title, children, headerRight }: {
 
   return (
     <dialog {...dialog} aria-labelledby={titleId}
-      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[8px] border-t-[1.5px] border-ink bg-card p-0 text-ink backdrop:bg-ink/50 md:inset-0 md:m-auto md:max-w-lg md:rounded-[4px] md:border-[1.5px] md:shadow-[6px_6px_0_var(--color-ink)]">
+      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[24px] bg-paper p-0 text-ink backdrop:bg-night/60 md:inset-0 md:m-auto md:max-w-lg md:rounded-[24px]">
       <div className="px-5 pt-4" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
-        <div className="mx-auto mb-3 h-1 w-10 bg-ink/25 md:hidden" aria-hidden />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden />
         <SheetHeader titleId={titleId} title={title} onClose={onClose} right={headerRight} />
         {children}
       </div>
@@ -113,7 +113,7 @@ export function FormSheet({ open, onClose, title, submitLabel, action, children,
 
   return (
     <dialog {...dialog} aria-labelledby={titleId}
-      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[8px] border-t-[1.5px] border-ink bg-card p-0 text-ink backdrop:bg-ink/50 md:inset-0 md:m-auto md:max-w-lg md:rounded-[4px] md:border-[1.5px] md:shadow-[6px_6px_0_var(--color-ink)]">
+      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[24px] bg-paper p-0 text-ink backdrop:bg-night/60 md:inset-0 md:m-auto md:max-w-lg md:rounded-[24px]">
       {open && (
         <form
           className="px-5 pt-4"
@@ -129,10 +129,10 @@ export function FormSheet({ open, onClose, title, submitLabel, action, children,
               setError("Gagal menyimpan. Periksa koneksi, lalu coba lagi.");
             }
           }}>
-          <div className="mx-auto mb-3 h-1 w-10 bg-ink/25 md:hidden" aria-hidden />
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden />
           <SheetHeader titleId={titleId} title={title} onClose={onClose} right={canSubmit ? <SubmitCircle label={submitLabel} /> : undefined} />
           <div className="flex flex-col gap-4">{children}</div>
-          {error && <p role="alert" className="mt-4 rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+          {error && <p role="alert" className="mt-4 note note-blush text-sm font-semibold">{error}</p>}
           {canSubmit && <SubmitWide label={submitLabel} />}
         </form>
       )}
@@ -153,7 +153,7 @@ export type SelectOption = { value: string; label: string; hint?: string };
 
 // Outlined dropdown replacing native <select>. Listbox pattern: arrows, Home/End, Enter/Space, Escape, type-ahead.
 // `required`: starts with nothing chosen and blocks the form's submit until an option is picked.
-export function SelectPill({ name, options, defaultValue, onChange, autoSubmit, ariaLabel, icon: Glyph, className = "", tone = "border-[1.5px] border-ink bg-card", disabled, required, requiredMessage = "Pilih salah satu" }: {
+export function SelectPill({ name, options, defaultValue, onChange, autoSubmit, ariaLabel, icon: Glyph, className = "", tone = "border border-line bg-paper", disabled, required, requiredMessage = "Pilih salah satu" }: {
   name?: string;
   options: SelectOption[];
   defaultValue?: string;
@@ -244,14 +244,14 @@ export function SelectPill({ name, options, defaultValue, onChange, autoSubmit, 
         aria-activedescendant={open ? `${id}-opt-${active}` : undefined}
         aria-invalid={invalid || undefined} aria-describedby={invalid ? `${id}-err` : undefined}
         onClick={() => (open ? setOpen(false) : openList())} onKeyDown={onKeyDown}
-        className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[4px] px-3.5 text-left text-sm font-medium disabled:opacity-60 ${tone} ${invalid ? "ring-2 ring-blush-deep" : ""}`}>
+        className={`flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-full px-4 text-left text-sm font-medium disabled:opacity-60 ${tone} ${invalid ? "ring-2 ring-blush-deep" : ""}`}>
         {Glyph && <Glyph width={24} className="shrink-0" />}
         <span className={`min-w-0 flex-1 truncate ${selected ? "" : "font-normal text-ink-soft"}`}>{selected?.label ?? "Pilih…"}</span>
         <IconChevronDown width={16} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={ariaLabel}
-          className="absolute z-50 mt-1.5 max-h-64 w-full overflow-y-auto rounded-[4px] border-[1.5px] border-ink bg-card py-1 shadow-[4px_4px_0_var(--color-ink)]">
+          className="absolute z-50 mt-1.5 max-h-64 w-full overflow-y-auto rounded-[16px] border border-line bg-paper py-1.5 shadow-float">
           {options.map((o, i) => (
             <li key={o.value} id={`${id}-opt-${i}`} data-index={i} role="option" aria-selected={o.value === value}
               onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}
@@ -276,8 +276,8 @@ export function SwitchSubmit({ checked, label }: { checked: boolean; label: stri
   return (
     <button type="submit" role="switch" aria-checked={on} aria-label={label} disabled={pending}
       className="grid min-h-11 min-w-11 shrink-0 cursor-pointer place-items-center">
-      <span className={`relative block h-7 w-12 rounded-[4px] border-[1.5px] border-ink transition-colors ${on ? "bg-navy" : "bg-track"}`}>
-        <span className={`absolute top-[3px] left-[3px] h-[19px] w-[19px] rounded-[2px] bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
+      <span className={`relative block h-7 w-12 rounded-full transition-colors ${on ? "bg-navy" : "bg-track"}`}>
+        <span className={`absolute top-[3px] left-[3px] h-[22px] w-[22px] rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
       </span>
     </button>
   );
@@ -304,7 +304,7 @@ export function DuePills({ name, label, defaultValue = "" }: { name: string; lab
       <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={`Pilihan cepat ${label.toLowerCase()}`}>
         {picks.map((p) => (
           <button key={p.label} type="button" aria-pressed={value === p.value} onClick={() => setValue(value === p.value ? "" : p.value)}
-            className={`min-h-11 cursor-pointer rounded-[4px] border-[1.5px] border-ink px-3.5 text-sm font-medium transition-colors ${
+            className={`min-h-11 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors ${
               value === p.value ? "bg-navy text-white" : "bg-card text-ink hover:bg-cream"
             }`}>
             {p.label}
@@ -325,7 +325,7 @@ export function Field({ label, htmlFor, children }: { label: string; htmlFor?: s
   );
 }
 
-// An outlined tab strip: the selected tab is filled navy.
+// A pill rail: the selected tab is the black pill.
 // The pill jumps to a tapped tab at once; these links only change the query string, so the
 // route's loading skeleton never shows and the server round trip would otherwise look like no response.
 export function SegmentedLinks({ label, items }: { label: string; items: { href: string; label: string; active: boolean }[] }) {
@@ -337,14 +337,14 @@ export function SegmentedLinks({ label, items }: { label: string; items: { href:
 
   return (
     <nav aria-label={label} className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <ul className="flex w-max min-w-full rounded-[4px] border-[1.5px] border-ink bg-card p-[3px]">
+      <ul className="flex w-max min-w-full gap-1 rounded-full bg-cream p-1">
         {items.map((it) => {
           const active = tapped ? tapped === it.href : it.active;
           return (
             <li key={it.href} className="flex-1">
               <Link href={it.href} scroll={false} aria-current={active ? "page" : undefined}
                 onClick={(e) => { if (!e.metaKey && !e.ctrlKey) setTap({ href: it.href, from: here }); }}
-                className={`flex min-h-10 items-center justify-center rounded-[2px] px-2 text-[0.68rem] font-semibold uppercase tracking-[0.06em] whitespace-nowrap transition-colors ${
+                className={`flex min-h-11 items-center justify-center rounded-full px-3 text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
                   active ? "bg-navy text-white" : "text-ink-soft hover:text-ink"
                 }`}>
                 {it.label}

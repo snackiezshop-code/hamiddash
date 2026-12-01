@@ -53,7 +53,7 @@ export function PartPayButton({ target, className = "btn-secondary btn-sm", labe
             }
           }}>
           <input type="hidden" name="incomeId" value={t.incomeId} />
-          <dl className="divide-y divide-line border-y-[1.5px] border-ink text-sm">
+          <dl className="divide-y divide-line border-y border-line text-sm">
             {[
               ["Penghuni", `${t.tenantName} · Kamar ${t.roomNumber}`],
               ["Periode", t.periodLabel],
@@ -72,7 +72,7 @@ export function PartPayButton({ target, className = "btn-secondary btn-sm", labe
               pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="field num" />
           </div>
           <p className="-mt-2 text-xs text-ink-soft">Kamar tetap belum lunas dan pengingat menagih sisanya. Kalau jumlahnya menutup sisa, kamar jadi lunas.</p>
-          {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+          {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
           <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
         </form>
       </Sheet>
