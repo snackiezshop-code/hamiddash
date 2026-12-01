@@ -10,6 +10,8 @@ import { Field, Sheet } from "./kit-client";
 import { ExpenseCategoryField } from "./expense-category-field";
 import { AmountInput, ConfirmButton, SubmitButton } from "./forms";
 import { IconChevronRight, IconEdit, IconTrash } from "./icons";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Input } from "@/components/shadcn/input";
 
 export type ExpenseItem = {
   id: string;
@@ -127,13 +129,13 @@ function ExpenseSheet({ expense, periodLabel, editable, onClose }: {
           </dl>
           {editable && (
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => { setError(null); setEditing(true); }} className="btn-primary flex-1">
+              <button type="button" onClick={() => { setError(null); setEditing(true); }} className={buttonVariants({ className: "flex-1" })}>
                 <IconEdit width={18} /> Edit
               </button>
               <form action={deleteExpense}>
                 <input type="hidden" name="id" value={e.id} />
                 <ConfirmButton message={`Hapus pengeluaran "${titleOf(e)}"?`} aria-label={`Hapus pengeluaran ${titleOf(e)}`}
-                  className="btn-secondary cursor-pointer">
+                  className={buttonVariants({ variant: "secondary", className: "cursor-pointer" })}>
                   <IconTrash width={18} /> Hapus
                 </ConfirmButton>
               </form>
@@ -158,16 +160,16 @@ function ExpenseSheet({ expense, periodLabel, editable, onClose }: {
           <input type="hidden" name="id" value={e.id} />
           <ExpenseCategoryField idPrefix="exp-edit" defaultCategory={e.category} defaultLabel={e.categoryLabel} />
           <Field label="Keterangan" htmlFor="exp-edit-desc">
-            <input id="exp-edit-desc" name="description" defaultValue={e.description === "-" ? "" : e.description} className="field" />
+            <Input id="exp-edit-desc" name="description" defaultValue={e.description === "-" ? "" : e.description} />
           </Field>
           <Field label="Jumlah (Rp)" htmlFor="exp-edit-amount">
             <AmountInput id="exp-edit-amount" name="amount" defaultValue={e.amount} required
-              pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="field num" />
+              pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="num" />
           </Field>
           {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setEditing(false)} className="btn-secondary flex-1">Batal</button>
-            <SubmitButton className="btn-primary flex-1" pendingText="Menyimpan…">Simpan</SubmitButton>
+            <button type="button" onClick={() => setEditing(false)} className={buttonVariants({ variant: "secondary", className: "flex-1" })}>Batal</button>
+            <SubmitButton className="flex-1" pendingText="Menyimpan…">Simpan</SubmitButton>
           </div>
         </form>
       )}

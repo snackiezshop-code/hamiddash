@@ -19,6 +19,8 @@ import { MonthSelect } from "@/components/month-select";
 import { QuickAddButton } from "@/components/quick-add";
 import { dueLabel, dueOrder, isDue, transferDue } from "@/lib/transfers";
 import { IconChevronLeft, IconChevronRight, IconDownload, IconPlus, IconTrash } from "@/components/icons";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Input } from "@/components/shadcn/input";
 
 const TABS = [
   { key: "summary", label: "Ringkasan" },
@@ -60,7 +62,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
     monthOptions.unshift({ value: slug, label: `${label} (${canStart ? "belum dimulai" : "tidak ada"})` });
   }
 
-  const step = "press grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card hover:bg-cream";
+  const step = buttonVariants({ variant: "soft", size: "icon-lg" });
   const nav = (
     <div className="mb-4 flex items-center gap-2">
       {prevOpen ? (
@@ -113,7 +115,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
             Buku kas {label} belum ada. Saat dimulai, saldo akhir {periodLabel(prev.year, prev.month)} jadi saldo awalnya, dan
             setiap kamar yang lunas kembali jadi <b>belum bayar</b> sampai sewa bulan ini masuk.
           </p>
-          <SubmitButton className="btn-primary mt-4 w-full" pendingText="Membuat…">Mulai buku kas {label}</SubmitButton>
+          <SubmitButton className="mt-4 w-full" pendingText="Membuat…">Mulai buku kas {label}</SubmitButton>
         </form>
       </>
     );
@@ -134,7 +136,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
   return (
     <>
       <PageHeader eyebrow={`Laporan arus kas · ${label}`} title="Buku kas"
-        actions={<a href={`/kas/${slug}/report`} className="btn-secondary btn-sm"><IconDownload width={16} /> PDF</a>} />
+        actions={<a href={`/kas/${slug}/report`} className={buttonVariants({ variant: "secondary", size: "sm" })}><IconDownload width={16} /> PDF</a>} />
       {nav}
 
       <div className="mb-5">
@@ -149,16 +151,16 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
         <div className="flex flex-col gap-4">
           <section className="card bg-navy text-white" aria-labelledby="closing-title">
             <h2 id="closing-title" className="eyebrow">Saldo akhir · {label}</h2>
-            <p className="mt-3 text-[2.4rem] leading-none font-medium break-words"><Money value={s.closingBalance} /></p>
+            <p className="mt-3 text-[2.4rem] leading-none font-medium break-words"><Money animate value={s.closingBalance} /></p>
             <p className="mt-3 text-sm text-white/85">
               Arus kas bersih <span className="num font-semibold text-white">{s.netFlow >= 0 ? "+" : ""}{rupiah(s.netFlow)}</span> dari saldo awal <span className="num">{rupiah(s.openingBalance)}</span>
             </p>
           </section>
 
           <div className="grid grid-cols-2 gap-3">
-            <StatCard tone="white" label="Pemasukan" value={<Money value={s.incomeTotal} />}
+            <StatCard tone="white" label="Pemasukan" value={<Money animate value={s.incomeTotal} />}
               footer={<span className="text-ink-soft">Sewa {rupiah(s.roomTotal)} · lain {rupiah(s.additionalTotal)}</span>} />
-            <StatCard tone="white" label="Pengeluaran" value={<Money value={s.expenseTotal} />}
+            <StatCard tone="white" label="Pengeluaran" value={<Money animate value={s.expenseTotal} />}
               footer={<span className="text-ink-soft">{period.expenses.length} transaksi</span>} />
           </div>
 
@@ -195,7 +197,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                     <form action={deleteAdditionalIncome}>
                       <input type="hidden" name="id" value={a.id} />
                       <ConfirmButton message={`Hapus "${a.description}"?`} aria-label={`Hapus ${a.description}`}
-                        className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-soft hover:bg-blush hover:text-blush-deep">
+                        className={buttonVariants({ variant: "ghost", size: "icon", className: "hover:bg-blush hover:text-blush-deep" })}>
                         <IconTrash width={18} />
                       </ConfirmButton>
                     </form>
@@ -205,11 +207,11 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
             )}
             <form action={addAdditionalIncome} className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
               <input type="hidden" name="periodId" value={period.id} />
-              <input name="description" required placeholder="Keterangan" aria-label="Keterangan" className="field col-span-2" />
-              <input name="source" placeholder="Sumber" aria-label="Sumber" className="field" />
+              <Input name="description" required placeholder="Keterangan" aria-label="Keterangan" className="col-span-2" />
+              <Input name="source" placeholder="Sumber" aria-label="Sumber" />
               <AmountInput name="amount" required pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0"
-                placeholder="Jumlah" aria-label="Jumlah" className="field num" />
-              <SubmitButton className="btn-primary col-span-2" pendingText="Menambah…"><IconPlus width={16} /> Tambah pemasukan</SubmitButton>
+                placeholder="Jumlah" aria-label="Jumlah" className="num" />
+              <SubmitButton className="col-span-2" pendingText="Menambah…"><IconPlus width={16} /> Tambah pemasukan</SubmitButton>
             </form>
           </Section>
         </div>
@@ -250,7 +252,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
                       <label className="flex min-h-11 w-36 shrink-0 items-center rounded-[12px] border border-line bg-paper px-3 focus-within:border-ink">
                         <span className="mr-1 text-xs text-ink-soft">Rp</span>
                         <AutoSubmitAmount name="amount" defaultValue={inc.amount} aria-label={`Jumlah kamar ${inc.room.number}`}
-                          className="num w-full min-w-0 bg-transparent text-right text-sm outline-none!" />
+                          className="num min-h-0 w-full min-w-0 rounded-none border-0 bg-transparent px-0 py-0 text-right outline-none! focus:border-0" />
                       </label>
                     </div>
                   </form>
@@ -270,7 +272,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
 
       {tab === "expenses" && (
         <Section title="Pengeluaran operasional"
-          action={<QuickAddButton kind="expense" preset={{ periodId: period.id, periodLabel: label }} className="btn-primary btn-sm shrink-0 whitespace-nowrap">
+          action={<QuickAddButton kind="expense" preset={{ periodId: period.id, periodLabel: label }} className={buttonVariants({ size: "sm", className: "shrink-0 whitespace-nowrap" })}>
             <IconPlus width={16} /> Tambah
           </QuickAddButton>}>
           {period.expenses.length === 0 ? <Empty>Belum ada pengeluaran. Tambah di sini, atau centang transfer yang sudah dikirim.</Empty> : (

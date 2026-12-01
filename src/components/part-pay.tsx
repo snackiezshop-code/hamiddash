@@ -8,6 +8,9 @@ import { Sheet } from "./kit-client";
 import { AmountInput, SubmitButton } from "./forms";
 import { IconBanknote } from "./icons";
 import { runUndo, toast } from "./toast";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Label } from "@/components/shadcn/label";
+import { celebrate } from "./motion";
 
 export type PartPayTarget = {
   incomeId: string;
@@ -20,7 +23,7 @@ export type PartPayTarget = {
 
 // Records part of a month's rent ("bayar sebagian"): the room stays Belum bayar and reminders ask for
 // the rest; reaching the full rent marks it Lunas. The toast offers a WhatsApp thank-you and Batalkan.
-export function PartPayButton({ target, className = "btn-secondary btn-sm", label = "Bayar sebagian" }: { target: PartPayTarget; className?: string; label?: string }) {
+export function PartPayButton({ target, className = buttonVariants({ variant: "secondary", size: "sm" }), label = "Bayar sebagian" }: { target: PartPayTarget; className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = target;
@@ -40,6 +43,7 @@ export function PartPayButton({ target, className = "btn-secondary btn-sm", labe
               if (typeof res === "string") { setError(res); return; }
               setOpen(false);
               const amount = Number(String(fd.get("amount")).replace(/\D/g, ""));
+              if (res.remaining <= 0) celebrate();
               toast(res.remaining > 0 ? `${rupiah(amount)} diterima · sisa ${rupiah(res.remaining)}` : `Kamar ${t.roomNumber} lunas`, [
                 ...(res.thanksHref ? [{ label: "Terima kasih", href: res.thanksHref }] : []),
                 {
@@ -67,13 +71,13 @@ export function PartPayButton({ target, className = "btn-secondary btn-sm", labe
             ))}
           </dl>
           <div>
-            <label className="label" htmlFor={`part-${t.incomeId}`}>Jumlah diterima sekarang (Rp)</label>
+            <Label htmlFor={`part-${t.incomeId}`}>Jumlah diterima sekarang (Rp)</Label>
             <AmountInput id={`part-${t.incomeId}`} name="amount" required
-              pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="field num" />
+              pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="num" />
           </div>
           <p className="-mt-2 text-xs text-ink-soft">Kamar tetap belum lunas dan pengingat menagih sisanya. Kalau jumlahnya menutup sisa, kamar jadi lunas.</p>
           {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
-          <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
+          <SubmitButton className="w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
         </form>
       </Sheet>
     </>

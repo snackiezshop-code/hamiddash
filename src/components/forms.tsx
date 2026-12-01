@@ -3,13 +3,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
 import { IconClose } from "./icons";
+import { Button, buttonVariants } from "./shadcn/button";
+import { Input } from "./shadcn/input";
 
-export function SubmitButton({ children, className = "btn-primary", pendingText, ...rest }: ComponentProps<"button"> & { pendingText?: string }) {
+// shadcn Button that submits its form and shows `pendingText` while the action runs.
+export function SubmitButton({ children, pendingText, ...rest }: ComponentProps<typeof Button> & { pendingText?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={className} {...rest}>
+    <Button type="submit" disabled={pending} {...rest}>
       {pending && pendingText ? pendingText : children}
-    </button>
+    </Button>
   );
 }
 
@@ -21,7 +24,7 @@ type AmountInputProps = Omit<ComponentProps<"input">, "name" | "value" | "defaul
   defaultValue?: number | null;
 };
 
-// Rupiah amount that reads "500.000" while typing (Indonesian dots) but submits plain digits:
+// shadcn Input for a rupiah amount that reads "500.000" while typing (Indonesian dots) but submits plain digits:
 // the visible field has no name, a hidden input carries the number under `name`.
 export function AmountInput({ name, defaultValue, ...rest }: AmountInputProps) {
   const initial = defaultValue ? String(defaultValue) : "";
@@ -51,7 +54,7 @@ export function AmountInput({ name, defaultValue, ...rest }: AmountInputProps) {
 
   return (
     <>
-      <input
+      <Input
         {...rest}
         ref={ref}
         type="text"
@@ -117,12 +120,12 @@ export function ConfirmButton({ message, children, className, confirmText = "Hap
           disabled={pending}
           title={message}
           aria-label={message}
-          className="btn btn-sm border-ink bg-orange text-white">
+          className={buttonVariants({ variant: "due", size: "sm" })}>
           {pending ? pendingText : confirmText}
         </button>
         {!pending && (
           <button type="button" aria-label="Batal" title="Batal" onClick={() => setArmed(false)}
-            className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-soft hover:bg-cream hover:text-ink md:h-9 md:w-9">
+            className={buttonVariants({ variant: "ghost", size: "icon", className: "md:size-9" })}>
             <IconClose width={16} />
           </button>
         )}

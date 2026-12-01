@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IconBell } from "./icons";
 import { RoomLink } from "./room-drawer";
+import { AnimatedList } from "./shadcn/animated-list";
 
 export type Notification = {
   id: string;
@@ -71,9 +72,11 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
           {count === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-ink-soft">Tidak ada yang perlu diurus.</p>
           ) : (
-            <ul className="max-h-[60vh] divide-y divide-line overflow-y-auto">
-              {notifications.map((n) => (
-                <li key={n.id}>
+            // Magic UI Animated List: rows drop in one by one each time the panel opens. It stacks the
+            // newest child on top, so the list goes in reversed to come out in its own order.
+            <AnimatedList delay={90} role="list" className="max-h-[60vh] items-stretch gap-0 divide-y divide-line overflow-y-auto">
+              {[...notifications].reverse().map((n) => (
+                <div key={n.id} role="listitem">
                   <NotificationLink n={n} onClick={() => setOpen(false)}>
                     <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[n.tone]}`} aria-hidden />
                     <span className="min-w-0">
@@ -81,9 +84,9 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
                       <span className="block text-xs text-ink-soft">{n.detail}</span>
                     </span>
                   </NotificationLink>
-                </li>
+                </div>
               ))}
-            </ul>
+            </AnimatedList>
           )}
         </div>
       )}

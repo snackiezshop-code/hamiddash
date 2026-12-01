@@ -49,10 +49,10 @@ export function AppHeader({ notifications, ...nav }: NavProps & { notifications:
     // The top of the night band: black, joined to each page's own band below it.
     <header className="sticky top-0 z-40 bg-night text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="relative mx-auto flex h-16 max-w-[560px] items-center justify-between gap-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-        {/* Three 44px circles: the logo and the menu in white, the bell raised dark between them. */}
+        {/* Three 44px circles: the grid logo and the bell raised dark, the menu in white. */}
         <Link href="/" aria-label="HamidKost, ke Ringkasan"
-          className="press grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white hover:bg-line">
-          <HkMark variant="tile" className="h-[82%] w-[82%]" />
+          className="press grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-night-raised text-white hover:bg-night-hover">
+          <HkMark className="h-full w-full" />
         </Link>
         <div className="flex items-center gap-2.5">
           <NotificationBell notifications={notifications} />
@@ -124,7 +124,7 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
           <div className="text-xs text-ink-soft">Kost Mujair 12</div>
         </div>
         <form action={logout}>
-          <SubmitButton className="btn-secondary btn-sm" pendingText="Keluar…">
+          <SubmitButton variant="secondary" size="sm" pendingText="Keluar…">
             <IconLogout width={16} /> Keluar
           </SubmitButton>
         </form>

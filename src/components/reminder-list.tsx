@@ -11,6 +11,8 @@ import { Field, Sheet } from "./kit-client";
 import { AmountInput, ConfirmButton, SubmitButton } from "./forms";
 import { ReminderFields } from "./reminder-form";
 import { IconCheck, IconTrash, IconUndo, IconWhatsApp } from "./icons";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Badge } from "@/components/shadcn/badge";
 
 export type ReminderItem = {
   id: string;
@@ -32,10 +34,10 @@ export type ReminderItem = {
 const metaOf = (r: ReminderItem) => (r.category ? EXPENSE_META[r.category] : taskCategoryMeta(r.tag));
 
 function dueTone(days: number | null) {
-  if (days === null) return "bg-cream text-ink-soft";
-  if (days < 0) return "bg-blush text-blush-deep";
-  if (days <= 1) return "bg-butter text-butter-deep";
-  return "bg-cream text-ink-soft";
+  if (days === null) return "peri" as const;
+  if (days < 0) return "blush" as const;
+  if (days <= 1) return "butter" as const;
+  return "peri" as const;
 }
 
 // Open reminders: tap a row to edit it, Selesai/Dibayar on the right. Done ones: Batalkan instead.
@@ -63,16 +65,16 @@ export function ReminderList({ items, rooms }: { items: ReminderItem[]; rooms: {
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-soft">
                     {r.isDone
                       ? <span>Selesai {formatDate(r.doneAt)}</span>
-                      : <span className={`pill py-0 ${dueTone(r.daysUntilDue)}`}>
+                      : <Badge tone={dueTone(r.daysUntilDue)} className="py-0">
                           {r.daysUntilDue !== null && r.daysUntilDue > 1 ? formatDate(r.dueDate) : dueLabel(r.daysUntilDue)}
-                        </span>}
+                        </Badge>}
                     {details && <span className="num">{details}</span>}
                   </span>
                 </span>
               </button>
               {r.waHref && (
                 <a href={r.waHref} target="_blank" rel="noopener noreferrer" aria-label={`Kirim pengingat WhatsApp: ${r.title}`} title="Kirim pengingat WhatsApp"
-                  className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange text-white">
+                  className={buttonVariants({ variant: "due", size: "icon" })}>
                   <IconWhatsApp width={20} height={20} />
                 </a>
               )}
@@ -93,7 +95,7 @@ function DoneButton({ item }: { item: ReminderItem }) {
   const income = item.tag === INCOME_TAG;
   const isBill = Boolean(item.amount || item.category || income);
   const label = income ? "Diterima" : isBill ? "Dibayar" : "Selesai";
-  const buttonClass = "btn-secondary btn-sm";
+  const buttonClass = buttonVariants({ variant: "secondary", size: "sm" });
 
   if (isBill && !item.amount) {
     return (
@@ -106,16 +108,16 @@ function DoneButton({ item }: { item: ReminderItem }) {
       </>
     );
   }
-  return <CompleteForm item={item} label={label} buttonClass={buttonClass} />;
+  return <CompleteForm item={item} label={label} />;
 }
 
-function CompleteForm({ item, label, buttonClass }: { item: ReminderItem; label: string; buttonClass: string }) {
+function CompleteForm({ item, label }: { item: ReminderItem; label: string }) {
   const [error, action] = useActionState(completeReminder, null);
   return (
     <form action={action} className="flex shrink-0 flex-col items-end gap-1">
       <input type="hidden" name="id" value={item.id} />
       <DueStamp item={item} />
-      <SubmitButton className={buttonClass} pendingText="Menyimpan…" aria-label={`Tandai "${item.title}" ${label.toLowerCase()}`}>
+      <SubmitButton variant="secondary" size="sm" pendingText="Menyimpan…" aria-label={`Tandai "${item.title}" ${label.toLowerCase()}`}>
         <IconCheck width={16} /> {label}
       </SubmitButton>
       {error && <p role="alert" className="max-w-44 text-right text-xs font-semibold text-blush-deep">{error}</p>}
@@ -149,13 +151,13 @@ function PaySheet({ item, open, onClose }: { item: ReminderItem; open: boolean; 
         <DueStamp item={item} />
         <Field label="Jumlah dibayar (Rp)" htmlFor={`pay-${item.id}`}>
           <AmountInput id={`pay-${item.id}`} name="amount" required pattern="[0-9.,\s]*[1-9][0-9.,\s]*"
-            title="Isi jumlah lebih dari 0" placeholder="385.000" className="field num" />
+            title="Isi jumlah lebih dari 0" placeholder="385.000" className="num" />
         </Field>
         <p className="-mt-2 text-xs text-ink-soft">
           Masuk ke {item.tag === INCOME_TAG ? "pemasukan lain" : "pengeluaran"} bulan ini{item.repeat !== "NONE" ? `, lalu pengingat pindah ke tanggal berikutnya` : ""}.
         </p>
         {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
-        <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
+        <SubmitButton className="w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
       </form>
     </Sheet>
   );
@@ -165,7 +167,7 @@ function UndoButton({ id, title }: { id: string; title: string }) {
   return (
     <form action={reopenReminder} className="shrink-0">
       <input type="hidden" name="id" value={id} />
-      <SubmitButton className="btn-secondary btn-sm" pendingText="…" aria-label={`Batalkan selesai "${title}"`}>
+      <SubmitButton variant="secondary" size="sm" pendingText="…" aria-label={`Batalkan selesai "${title}"`}>
         <IconUndo width={16} /> Batalkan
       </SubmitButton>
     </form>
@@ -196,12 +198,12 @@ function ReminderSheet({ item, rooms, onClose }: { item: ReminderItem | null; ro
               amount: item.amount, category: item.category, tag: item.tag, roomId: item.roomId,
             }} />
             {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
-            <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan perubahan</SubmitButton>
+            <SubmitButton className="w-full" pendingText="Menyimpan…">Simpan perubahan</SubmitButton>
           </form>
           <form action={deleteReminder} className="flex justify-center">
             <input type="hidden" name="id" value={item.id} />
             <ConfirmButton message={`Hapus pengingat "${item.title}"?`} aria-label={`Hapus pengingat ${item.title}`}
-              className="btn-secondary btn-sm">
+              className={buttonVariants({ variant: "secondary", size: "sm" })}>
               <IconTrash width={16} /> Hapus pengingat
             </ConfirmButton>
           </form>

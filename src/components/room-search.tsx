@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RoomStatus } from "@/generated/prisma/enums";
-import { STATUS_LABEL, STATUS_TONE, TONE_CLASS } from "@/lib/format";
+import { STATUS_LABEL, STATUS_TONE } from "@/lib/format";
 import { IconSearch } from "./icons";
 import { useRoomDrawer } from "./room-drawer";
+import { Badge } from "@/components/shadcn/badge";
 
 export type SearchRoom = { number: number; status: RoomStatus; tenant: string | null; phone: string | null };
 
@@ -93,7 +94,7 @@ export function RoomSearch({ rooms }: { rooms: SearchRoom[] }) {
                   <span className="block text-sm font-medium">Kamar {r.number} · {r.tenant ?? "Tanpa penghuni"}</span>
                   {r.phone && <span className="num block text-xs text-ink-soft">{r.phone}</span>}
                 </span>
-                <span className={`pill ${TONE_CLASS[STATUS_TONE[r.status]]}`}>{STATUS_LABEL[r.status]}</span>
+                <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
               </Link>
             </li>
           ))}

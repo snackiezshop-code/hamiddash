@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/shadcn/button";
 
 export default function NotFound() {
   return (
@@ -7,7 +8,7 @@ export default function NotFound() {
         <p className="eyebrow text-white/72">Error 404</p>
         <h1 className="h-display mt-2 text-3xl">Halaman tidak ditemukan</h1>
         <p className="mt-2 text-sm text-white/72">Halaman ini tidak ada. Mungkin nomor kamar atau bulannya salah ketik.</p>
-        <Link href="/" className="btn-primary press mt-5 w-full">Kembali ke Ringkasan</Link>
+        <Link href="/" className={buttonVariants({ className: "mt-5 w-full" })}>Kembali ke Ringkasan</Link>
       </div>
     </main>
   );

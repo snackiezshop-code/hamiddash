@@ -13,6 +13,7 @@ import { ReminderList, type ReminderItem } from "@/components/reminder-list";
 import { IconPlus, IconWhatsApp } from "@/components/icons";
 import { ensureCurrentPeriod } from "@/lib/cashbook";
 import { openPromises } from "@/lib/promises";
+import { buttonVariants } from "@/components/shadcn/button";
 
 // Rent to chase (computed from tenants) and your own reminders (bills, repairs, admin).
 // The daily push alert lands here.
@@ -46,7 +47,7 @@ export default async function RemindersPage({ searchParams }: PageProps<"/pengin
   return (
     <>
       <PageHeader eyebrow="Sewa untuk ditagih dan hal lain yang perlu diingat" title="Pengingat"
-        actions={<QuickAddButton kind="reminder" className="btn-primary btn-sm"><IconPlus width={16} /> Tambah</QuickAddButton>} />
+        actions={<QuickAddButton kind="reminder" className={buttonVariants({ size: "sm" })}><IconPlus width={16} /> Tambah</QuickAddButton>} />
 
       <div className="flex flex-col gap-4">
         <Section title={`Tagih sewa${rent.length ? ` · ${rent.length}` : ""}`}>
@@ -99,7 +100,7 @@ function RentList({ items }: { items: DueReminder[] }) {
                 </div>
               </div>
               {r.waHref ? (
-                <a href={r.waHref} target="_blank" rel="noopener noreferrer" className="btn btn-sm shrink-0 bg-orange text-white">
+                <a href={r.waHref} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "due", size: "sm", className: "shrink-0" })}>
                   <IconWhatsApp width={16} /> Kirim
                 </a>
               ) : (

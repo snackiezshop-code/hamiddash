@@ -8,6 +8,8 @@ import { IconChevronRight, IconWhatsApp } from "./icons";
 import { PaidButton } from "./paid-button";
 import { PromiseButton } from "./promise";
 import { AnnualPayButton } from "./annual";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Badge } from "@/components/shadcn/badge";
 
 export type CollectItem = {
   roomId: string;
@@ -46,7 +48,7 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
         <div aria-live="polite">
           <p className="mt-2 text-[1.75rem] leading-tight font-medium tracking-[-0.03em] break-words">{item.tenant}</p>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-            <Link href={`/kamar/${item.roomNumber}`} className="pill bg-paper text-ink">Kamar {item.roomNumber}</Link>
+            <Badge asChild tone="plain"><Link href={`/kamar/${item.roomNumber}`}>Kamar {item.roomNumber}</Link></Badge>
             <span className="num">{item.paid > 0 && !item.annual && "sisa "}<b className="font-semibold text-ink">{rupiah(item.amount)}</b> · {item.annual ? `${item.annual.partial ? "sisa sewa tahunan" : "sewa tahunan"} ${item.annual.termLabel}` : item.periodLabel}</span>
             <span className={`font-medium ${item.daysUntilDue < 0 ? "text-orange-text" : "text-ink"}`}>{dueLabel(item.daysUntilDue)}</span>
           </p>
@@ -70,12 +72,12 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
             ) : <span className="min-w-0 flex-1 text-sm text-ink-soft">Nomor WhatsApp belum disimpan.</span>}
             {item.incomeId && <PaidButton incomeId={item.incomeId} roomNumber={item.roomNumber} />}
             {item.annual && (
-              <AnnualPayButton key={`pay-${item.roomId}`} label="Bayar" className="btn-primary btn-sm"
+              <AnnualPayButton key={`pay-${item.roomId}`} label="Bayar" className={buttonVariants({ size: "sm" })}
                 target={{ roomId: item.roomId, roomNumber: item.roomNumber, tenantName: item.tenant, ...item.annual }} />
             )}
             {items.length > 1 && (
               <button type="button" onClick={() => setI((n) => n + 1)} aria-label="Penghuni berikutnya"
-                className="press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-paper hover:bg-cream">
+                className={buttonVariants({ variant: "secondary", size: "icon" })}>
                 <IconChevronRight width={20} />
               </button>
             )}

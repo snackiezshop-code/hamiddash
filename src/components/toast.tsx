@@ -1,68 +1,36 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { IconClose } from "./icons";
+import { toast as sonner } from "sonner";
 
-// One toast at a time, raised from anywhere with toast(...). The <Toaster /> in the app layout shows it.
-// An action either runs a callback (Batalkan) or opens a link in a new tab (a pre-filled WhatsApp).
+// Toasts run on sonner (shadcn's toast). The <Toaster /> in the app layout is the styled one from
+// ./shadcn/sonner: one black toast at a time. This file keeps the app's own toast(...) API so callers
+// don't care what draws it. An action either runs a callback (Batalkan) or opens a link in a new tab
+// (a pre-filled WhatsApp "Terima kasih"). With two actions the first sits left of the second.
+export { Toaster } from "./shadcn/sonner";
+
 type ToastAction = { label: string; onClick: () => void } | { label: string; href: string };
-type ToastData = { id: number; message: string; actions: ToastAction[] };
-const EVENT = "hk-toast";
-let nextId = 1;
+
+const toButton = (a: ToastAction) => ({
+  label: a.label,
+  onClick: () => {
+    if ("href" in a) window.open(a.href, "_blank", "noopener,noreferrer");
+    else a.onClick();
+  },
+});
 
 export function toast(message: string, action?: ToastAction | ToastAction[]) {
   const actions = action ? (Array.isArray(action) ? action : [action]) : [];
-  window.dispatchEvent(new CustomEvent<ToastData>(EVENT, { detail: { id: nextId++, message, actions } }));
+  // One at a time: a new toast replaces whatever is showing.
+  sonner.dismiss();
+  sonner(message, {
+    // Long enough to read the message and reach Batalkan; longer when there's a second action.
+    duration: actions.length > 1 ? 10000 : 6000,
+    cancel: actions.length > 1 ? toButton(actions[0]) : undefined,
+    action: actions.length ? toButton(actions[actions.length - 1]) : undefined,
+  });
 }
 
 // Runs a Batalkan in the background and says so if it didn't go through (instead of failing silently).
 export function runUndo(work: Promise<unknown>) {
   work.catch(() => toast("Gagal membatalkan. Periksa koneksi, lalu coba lagi."));
-}
-
-const actionClass = "inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full bg-white/12 px-3.5 text-[0.8125rem] font-semibold text-white hover:bg-white/20";
-
-export function Toaster() {
-  const [current, setCurrent] = useState<ToastData | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => {
-    const show = (e: Event) => {
-      const t = (e as CustomEvent<ToastData>).detail;
-      setCurrent(t);
-      clearTimeout(timer.current);
-      // Long enough to read the message and reach Batalkan; longer when there's a second action.
-      timer.current = setTimeout(() => setCurrent(null), t.actions.length > 1 ? 10000 : 6000);
-    };
-    window.addEventListener(EVENT, show);
-    return () => {
-      window.removeEventListener(EVENT, show);
-      clearTimeout(timer.current);
-    };
-  }, []);
-
-  return (
-    <div role="status" aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
-      {current && (
-        <div key={current.id}
-          className="toast-in pointer-events-auto flex w-full max-w-[528px] min-w-0 items-center gap-1.5 rounded-[20px] bg-night py-1.5 pr-1.5 pl-4 text-sm text-white">
-          <span className="min-w-0 flex-1 py-1.5">{current.message}</span>
-          {current.actions.map((a) => "href" in a ? (
-            <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" onClick={() => setCurrent(null)} className={actionClass}>
-              {a.label}
-            </a>
-          ) : (
-            <button key={a.label} type="button" onClick={() => { a.onClick(); setCurrent(null); }} className={actionClass}>
-              {a.label}
-            </button>
-          ))}
-          <button type="button" onClick={() => setCurrent(null)} aria-label="Tutup"
-            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-white/75 hover:bg-white/12 hover:text-white">
-            <IconClose width={16} height={16} />
-          </button>
-        </div>
-      )}
-    </div>
-  );
 }

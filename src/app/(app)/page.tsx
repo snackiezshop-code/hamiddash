@@ -13,6 +13,9 @@ import { AnnualPayButton } from "@/components/annual";
 import { PromiseButton } from "@/components/promise";
 import { startPeriod } from "@/app/actions";
 import { RentProgress } from "@/components/kit";
+import { RentGauge, Tick } from "@/components/motion";
+import { BlurFade } from "@/components/shadcn/blur-fade";
+import { BorderBeam } from "@/components/shadcn/border-beam";
 import { SubmitButton } from "@/components/forms";
 import { TransferToggle } from "@/components/transfer-toggle";
 import { RoomDrawerProvider, RoomLink } from "@/components/room-drawer";
@@ -20,8 +23,8 @@ import { CollectCard, type CollectItem } from "@/components/collect-card";
 import { PaidButton } from "@/components/paid-button";
 import { Money, WaButton } from "@/components/ui";
 import { IconCheck, IconChevronRight } from "@/components/icons";
+import { buttonVariants } from "@/components/shadcn/button";
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 // Key under the room grid: each swatch is a miniature of the tile it explains.
@@ -118,25 +121,28 @@ export default async function DashboardPage() {
 
         {latest && summary && (
           <>
-            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_6.75rem] gap-3">
+            <BlurFade delay={0.05} className="mt-6 grid grid-cols-[minmax(0,1fr)_6.75rem] gap-3">
               <Link href={`/kas/${slug}?tab=rent`} className="night-card press flex min-h-[10.5rem] flex-col justify-between hover:bg-night-hover">
-                <span className="num text-[4.75rem] leading-[0.85] font-medium tracking-[-0.05em]">{pad2(unpaid.length)}</span>
+                <span className="num text-[4.75rem] leading-[0.85] font-medium tracking-[-0.05em]"><Tick value={unpaid.length} /></span>
                 <span className="eyebrow text-white/72">{unpaid.length ? "Kamar belum bayar" : "Semua kamar lunas"}</span>
               </Link>
               <div className="flex flex-col gap-3">
-                <div className="flex flex-1 flex-col justify-between rounded-[20px] bg-cobalt p-3 text-white">
-                  <span className="num text-[1.65rem] leading-none font-medium tracking-[-0.03em]">{collect.length}</span>
+                <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[20px] bg-cobalt p-3 text-white">
+                  <span className="num text-[1.65rem] leading-none font-medium tracking-[-0.03em]"><Tick value={collect.length} /></span>
                   <span className="eyebrow">Tagih sekarang</span>
+                  {collect.length > 0 && <BorderBeam size={60} duration={5} borderWidth={2} colorFrom="#FFFFFF" colorTo="var(--color-orange)" />}
                 </div>
                 <Link href="/pengingat" className="night-card press flex flex-1 flex-col justify-between p-3 hover:bg-night-hover">
-                  <span className={`num text-[1.65rem] leading-none font-medium tracking-[-0.03em] ${lateCount ? "text-orange-night" : ""}`}>{lateCount}</span>
+                  <span className={`num text-[1.65rem] leading-none font-medium tracking-[-0.03em] ${lateCount ? "text-orange-night" : ""}`}><Tick value={lateCount} /></span>
                   <span className="eyebrow text-white/72">Pengingat telat</span>
                 </Link>
               </div>
-            </div>
+            </BlurFade>
+            <BlurFade delay={0.15}>
             {collect.length > 0
-              ? <a href="#collect-title" className="btn-primary mt-4 w-full">Tagih {collect.length} kamar sekarang</a>
-              : <Link href={`/kas/${slug}`} className="btn-primary mt-4 w-full">Buka buku kas</Link>}
+              ? <a href="#collect-title" className={buttonVariants({ className: "mt-4 w-full" })}>Tagih {collect.length} kamar sekarang</a>
+              : <Link href={`/kas/${slug}`} className={buttonVariants({ className: "mt-4 w-full" })}>Buka buku kas</Link>}
+            </BlurFade>
           </>
         )}
       </section>
@@ -149,36 +155,36 @@ export default async function DashboardPage() {
           <p className="mt-2 text-sm">
             Buku kas {periodLabel(curYear, curMonth)} belum dibuat. Saldo akhir {label || "bulan sebelumnya"} akan jadi saldo awalnya.
           </p>
-          <SubmitButton className="btn-primary mt-3 w-full" pendingText="Membuat…">Mulai {periodLabel(curYear, curMonth)}</SubmitButton>
+          <SubmitButton className="mt-3 w-full" pendingText="Membuat…">Mulai {periodLabel(curYear, curMonth)}</SubmitButton>
         </form>
       )}
 
       {latest && summary && (
         <>
-          <section className="grid grid-cols-2 gap-3" aria-label="Uang">
+          <BlurFade delay={0.25} className="grid grid-cols-2 gap-3" aria-label="Uang">
             <Link href={`/kas/${slug}`} className="card press p-3.5">
-              <Money short value={summary.closingBalance} className="block text-[1.35rem] leading-none font-medium" />
+              <Money short animate value={summary.closingBalance} className="block text-[1.35rem] leading-none font-medium" />
               <span className="eyebrow mt-2 block text-ink-soft">Saldo kas</span>
             </Link>
             <Link href={`/kas/${slug}?tab=rent`} className="card press p-3.5">
-              <Money short value={unpaidTotal} className="block text-[1.35rem] leading-none font-medium" />
+              <Money short animate value={unpaidTotal} className="block text-[1.35rem] leading-none font-medium" />
               <span className="eyebrow mt-2 block text-ink-soft">Masih ditunggu</span>
             </Link>
-          </section>
+          </BlurFade>
 
-          <section className="card mt-3" aria-labelledby="rent-title">
-            <div className="mb-2.5 flex justify-between gap-3">
-              <h2 id="rent-title" className="eyebrow text-ink-soft">Sewa masuk · {label}</h2>
-              <span className="eyebrow num">{pct}%</span>
+          <BlurFade delay={0.35} className="card mt-3 flex items-center gap-4" aria-labelledby="rent-title">
+            <RentGauge value={pct} className="size-20 shrink-0 text-base" />
+            <div className="min-w-0 flex-1">
+              <h2 id="rent-title" className="eyebrow mb-2.5 text-ink-soft">Sewa masuk · {label}</h2>
+              <RentProgress rooms={rentRooms} />
+              <p className="mt-2 text-sm text-ink-soft">
+                <b className="num font-semibold text-ink"><Tick value={rentPaid} /></b> dari {rentRooms.length} kamar sudah bayar
+                {unpaidTotal > 0 && <>, <span className="num">{rupiah(unpaidTotal)}</span> lagi</>}
+              </p>
             </div>
-            <RentProgress rooms={rentRooms} />
-            <p className="mt-2 text-sm text-ink-soft">
-              <b className="num font-semibold text-ink">{rentPaid}</b> dari {rentRooms.length} kamar sudah bayar
-              {unpaidTotal > 0 && <>, <span className="num">{rupiah(unpaidTotal)}</span> lagi</>}
-            </p>
-          </section>
+          </BlurFade>
 
-          <div className="mt-4"><CollectCard items={collect} /></div>
+          <BlurFade delay={0.45} className="mt-4"><CollectCard items={collect} /></BlurFade>
 
           {annualSoon.map((a) => (
             <section key={a.roomId} className="card mt-4 bg-mint" aria-label={`Sewa tahunan kamar ${a.roomNumber}`}>
@@ -231,7 +237,7 @@ export default async function DashboardPage() {
       <section className="mt-8" aria-labelledby="rooms-title">
         <div className="flex items-center justify-between">
           <h2 id="rooms-title" className="text-lg font-medium tracking-[-0.02em]">Status kamar</h2>
-          <Link href="/kamar" className="btn-secondary btn-sm">Semua kamar</Link>
+          <Link href="/kamar" className={buttonVariants({ variant: "secondary", size: "sm" })}>Semua kamar</Link>
         </div>
         <div className="mt-3 grid grid-cols-8 gap-1.5">
           {rooms.map((r) => {
@@ -291,7 +297,7 @@ export default async function DashboardPage() {
       <section className="mt-8" aria-labelledby="next-title">
         <div className="flex items-center justify-between">
           <h2 id="next-title" className="text-lg font-medium tracking-[-0.02em]">Berikutnya</h2>
-          <Link href="/pengingat" className="btn-secondary btn-sm">Semua pengingat</Link>
+          <Link href="/pengingat" className={buttonVariants({ variant: "secondary", size: "sm" })}>Semua pengingat</Link>
         </div>
         {upcoming.length === 0 ? (
           <p className="py-4 text-sm text-ink-soft">Tidak ada pengingat. Tambah dari menu AD.</p>
@@ -357,7 +363,7 @@ export default async function DashboardPage() {
       )}
 
       {latest && (
-        <Link href={`/kas/${slug}`} className="btn-primary mt-6 w-full">
+        <Link href={`/kas/${slug}`} className={buttonVariants({ className: "mt-6 w-full" })}>
           Buka buku kas {MONTHS[latest.month - 1]}
         </Link>
       )}

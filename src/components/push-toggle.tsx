@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { sendTestPush, subscribePush, unsubscribePush } from "@/app/actions";
 import { IconBell } from "./icons";
+import { buttonVariants } from "@/components/shadcn/button";
 
 // Only called after mount (states other than "loading" are set client-side), so no hydration mismatch.
 const isIosDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -121,17 +122,17 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
         {note && <p className="mt-1 text-xs text-ink-soft" aria-live="polite">{note}</p>}
       </div>
       {state === "off" && (
-        <button type="button" onClick={enable} disabled={busy || !publicKey} className="btn-primary btn-sm ml-[52px] disabled:opacity-50">
+        <button type="button" onClick={enable} disabled={busy || !publicKey} className={buttonVariants({ size: "sm", className: "ml-[52px] disabled:opacity-50" })}>
           {busy ? "Menyalakan…" : "Nyalakan peringatan"}
         </button>
       )}
       {state === "denied" && (
-        <button type="button" onClick={check} className="btn-secondary btn-sm ml-[52px]">
+        <button type="button" onClick={check} className={buttonVariants({ variant: "secondary", size: "sm", className: "ml-[52px]" })}>
           Cek lagi
         </button>
       )}
       {state === "on" && (
-        <button type="button" onClick={disable} disabled={busy} className="btn-secondary btn-sm ml-[52px] disabled:opacity-50">
+        <button type="button" onClick={disable} disabled={busy} className={buttonVariants({ variant: "secondary", size: "sm", className: "ml-[52px] disabled:opacity-50" })}>
           {busy ? "Mematikan…" : "Matikan"}
         </button>
       )}

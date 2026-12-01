@@ -7,6 +7,9 @@ import { errorDetails, reportClientIssue } from "@/lib/client-log";
 import { Sheet } from "./kit-client";
 import { ConfirmButton, SubmitButton } from "./forms";
 import { IconCalendar, IconWhatsApp } from "./icons";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Label } from "@/components/shadcn/label";
+import { Input } from "@/components/shadcn/input";
 
 export type PromiseTarget = {
   roomId: string;
@@ -24,7 +27,7 @@ const short = (d: Date) => `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`;
 // Records a tenant's promise to pay by a date. After saving, the sheet offers a pre-filled WhatsApp
 // confirmation so the promise is in writing. With an open promise the button shows its date and the
 // sheet can move or delete it.
-export function PromiseButton({ target, className = "btn-secondary btn-sm", label }: { target: PromiseTarget; className?: string; label?: string }) {
+export function PromiseButton({ target, className = buttonVariants({ variant: "secondary", size: "sm" }), label }: { target: PromiseTarget; className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,11 +52,11 @@ export function PromiseButton({ target, className = "btn-secondary btn-sm", labe
               Sampai tanggal itu kamar ini tidak masuk daftar tagih; kamu diingatkan pada harinya.
             </p>
             {confirmHref ? (
-              <a href={confirmHref} target="_blank" rel="noopener noreferrer" className="btn w-full bg-orange text-white">
+              <a href={confirmHref} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "due", className: "w-full" })}>
                 <IconWhatsApp width={18} /> Kirim konfirmasi WA
               </a>
             ) : <p className="text-xs text-ink-soft">Nomor WhatsApp belum disimpan, jadi konfirmasi tidak bisa dikirim dari sini.</p>}
-            <button type="button" onClick={close} className="btn-secondary w-full">Selesai</button>
+            <button type="button" onClick={close} className={buttonVariants({ variant: "secondary", className: "w-full" })}>Selesai</button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -72,17 +75,17 @@ export function PromiseButton({ target, className = "btn-secondary btn-sm", labe
               }}>
               <input type="hidden" name="roomId" value={t.roomId} />
               <div>
-                <label className="label" htmlFor={`promise-${t.roomId}`}>Janji lunas tanggal</label>
-                <input id={`promise-${t.roomId}`} name="date" type="date" required min={todayYmd}
-                  defaultValue={t.current ? ymd(t.current.date) : ""} className="field num" />
+                <Label htmlFor={`promise-${t.roomId}`}>Janji lunas tanggal</Label>
+                <Input id={`promise-${t.roomId}`} name="date" type="date" required min={todayYmd}
+                  defaultValue={t.current ? ymd(t.current.date) : ""} className="num" />
               </div>
               {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
-              <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">{t.current ? "Pindahkan janji" : "Simpan janji"}</SubmitButton>
+              <SubmitButton className="w-full" pendingText="Menyimpan…">{t.current ? "Pindahkan janji" : "Simpan janji"}</SubmitButton>
             </form>
             {t.current && (
               <form action={async (fd) => { await deletePaymentPromise(fd); close(); }} className="flex justify-center">
                 <input type="hidden" name="id" value={t.current.id} />
-                <ConfirmButton message={`Hapus janji bayar ${t.tenantName}?`} aria-label={`Hapus janji bayar ${t.tenantName}`} className="btn-secondary btn-sm">
+                <ConfirmButton message={`Hapus janji bayar ${t.tenantName}?`} aria-label={`Hapus janji bayar ${t.tenantName}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
                   Hapus janji
                 </ConfirmButton>
               </form>

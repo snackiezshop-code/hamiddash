@@ -8,6 +8,10 @@ import { AmountInput, SubmitButton } from "@/components/forms";
 import { SelectPill } from "@/components/kit-client";
 import { IconChevronLeft } from "@/components/icons";
 import { ensureCurrentPeriod } from "@/lib/cashbook";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Label } from "@/components/shadcn/label";
+import { Input } from "@/components/shadcn/input";
+import { Textarea } from "@/components/shadcn/textarea";
 
 export default async function RoomDetailPage({ params }: PageProps<"/kamar/[number]">) {
   await ensureCurrentPeriod();
@@ -49,12 +53,12 @@ export default async function RoomDetailPage({ params }: PageProps<"/kamar/[numb
                   options={STATUS_OPTIONS.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
               </div>
               <div>
-                <label className="label" htmlFor="monthlyRent">Sewa per bulan (Rp)</label>
-                <AmountInput id="monthlyRent" name="monthlyRent" defaultValue={room.monthlyRent} className="field num" required />
+                <Label htmlFor="monthlyRent">Sewa per bulan (Rp)</Label>
+                <AmountInput id="monthlyRent" name="monthlyRent" defaultValue={room.monthlyRent} className="num" required />
               </div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="annualRent">Sewa per tahun (Rp) · untuk status Tahunan</label>
-                <AmountInput id="annualRent" name="annualRent" defaultValue={room.annualRent} className="field num" placeholder="3.500.000" />
+                <Label htmlFor="annualRent">Sewa per tahun (Rp) · untuk status Tahunan</Label>
+                <AmountInput id="annualRent" name="annualRent" defaultValue={room.annualRent} className="num" placeholder="3.500.000" />
               </div>
             </div>
             <p className="mt-2 text-xs text-ink-soft">
@@ -67,36 +71,36 @@ export default async function RoomDetailPage({ params }: PageProps<"/kamar/[numb
             <h2 className="eyebrow mb-3 border-b border-line pb-2">Penghuni</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="tenantName">Nama</label>
-                <input id="tenantName" name="tenantName" defaultValue={t?.name ?? ""} className="field" placeholder="Kosongkan kalau kamar tanpa penghuni" />
+                <Label htmlFor="tenantName">Nama</Label>
+                <Input id="tenantName" name="tenantName" defaultValue={t?.name ?? ""} placeholder="Kosongkan kalau kamar tanpa penghuni" />
               </div>
               <div>
-                <label className="label" htmlFor="phone">Nomor WhatsApp</label>
-                <input id="phone" name="phone" type="tel" defaultValue={t?.phone ?? ""} className="field num" placeholder="08xx…" />
+                <Label htmlFor="phone">Nomor WhatsApp</Label>
+                <Input id="phone" name="phone" type="tel" defaultValue={t?.phone ?? ""} className="num" placeholder="08xx…" />
               </div>
               <div>
-                <label className="label" htmlFor="reminderDay">Tanggal tagih tiap bulan</label>
-                <input id="reminderDay" name="reminderDay" type="number" min={1} max={31} inputMode="numeric"
-                  defaultValue={t?.reminderDay ?? ""} className="field num" placeholder="15" />
+                <Label htmlFor="reminderDay">Tanggal tagih tiap bulan</Label>
+                <Input id="reminderDay" name="reminderDay" type="number" min={1} max={31} inputMode="numeric"
+                  defaultValue={t?.reminderDay ?? ""} className="num" placeholder="15" />
               </div>
               <div>
-                <label className="label" htmlFor="moveInDate">Tanggal masuk</label>
-                <input id="moveInDate" name="moveInDate" type="date" defaultValue={dateInputValue(t?.moveInDate)} className="field num" />
+                <Label htmlFor="moveInDate">Tanggal masuk</Label>
+                <Input id="moveInDate" name="moveInDate" type="date" defaultValue={dateInputValue(t?.moveInDate)} className="num" />
               </div>
               <div>
-                <label className="label" htmlFor="leaseEndDate">Kontrak sampai</label>
-                <input id="leaseEndDate" name="leaseEndDate" type="date" defaultValue={dateInputValue(t?.leaseEndDate)} className="field num" />
+                <Label htmlFor="leaseEndDate">Kontrak sampai</Label>
+                <Input id="leaseEndDate" name="leaseEndDate" type="date" defaultValue={dateInputValue(t?.leaseEndDate)} className="num" />
               </div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="notes">Catatan</label>
-                <textarea id="notes" name="notes" rows={3} defaultValue={t?.notes ?? ""} className="field" />
+                <Label htmlFor="notes">Catatan</Label>
+                <Textarea id="notes" name="notes" rows={3} defaultValue={t?.notes ?? ""} />
               </div>
             </div>
           </div>
 
           <div className="flex gap-2">
-            <SubmitButton className="btn-primary flex-1" pendingText="Menyimpan…">Simpan</SubmitButton>
-            <Link href="/kamar" className="btn-secondary">Batal</Link>
+            <SubmitButton className="flex-1" pendingText="Menyimpan…">Simpan</SubmitButton>
+            <Link href="/kamar" className={buttonVariants({ variant: "secondary" })}>Batal</Link>
           </div>
         </form>
 
