@@ -18,9 +18,11 @@ import { TransferToggle } from "@/components/transfer-toggle";
 import { MonthSelect } from "@/components/month-select";
 import { QuickAddButton } from "@/components/quick-add";
 import { dueLabel, dueOrder, isDue, transferDue } from "@/lib/transfers";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconPlus, IconTrash } from "@/components/icons";
+import { IconChevronLeft, IconChevronRight, IconPlus, IconTrash } from "@/components/icons";
 import { buttonVariants } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
+import { ReportDownload } from "@/components/report-download";
+import { reportFilename } from "@/lib/report-name";
 
 const TABS = [
   { key: "summary", label: "Ringkasan" },
@@ -136,7 +138,7 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
   return (
     <>
       <PageHeader eyebrow={`Laporan arus kas · ${label}`} title="Buku kas"
-        actions={<a href={`/kas/${slug}/report`} className={buttonVariants({ variant: "secondary", size: "sm" })}><IconDownload width={16} /> PDF</a>} />
+        actions={<ReportDownload href={`/kas/${slug}/report`} filename={reportFilename(period.year, period.month)} />} />
       {nav}
 
       <div className="mb-5">

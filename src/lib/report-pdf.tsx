@@ -1,15 +1,17 @@
 import "server-only";
 import path from "node:path";
-import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Font, Page, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { ExpenseCategory, RoomStatus } from "@/generated/prisma/enums";
 import type { getPeriod, summarize } from "./cashbook";
 import { CATEGORY_LABEL, shiftMonth, todayJakarta } from "./format";
+import { LOGO_CELL, LOGO_CELLS, LOGO_COBALT, LOGO_DIM_OPACITY, LOGO_RADIUS } from "./logo-grid";
 
 // Monthly report for the family (it gets forwarded to the heirs' group), in Indonesian. The layout
 // follows the original "Laporan Bulanan Kost Mujair 12" sheet: totals on top, every room's rent on
-// the left, expenses and the cash-flow summary on the right. The look follows the app (Panel):
-// outlined boxes with a hard shadow edge, navy headers, orange for what's unpaid, Space Grotesk.
-// Tenants appear by room number only, never by name.
+// the left, expenses and the cash-flow summary on the right. The look follows the app's Malam
+// system (DESIGN.md): a black band on top with the grid logo, the month and the key figures (the
+// closing balance on the cobalt card), then soft grey rounded cards on white, a black table head,
+// tinted pill chips, and orange only for unpaid rent. Tenants appear by room number only, never by name.
 
 const FONT_DIR = path.join(process.cwd(), "src/assets/fonts");
 Font.register({
@@ -47,45 +49,55 @@ const keterangan = (e: ExpenseLike) => {
   return ["", "-", kategori(e).toLowerCase(), CATEGORY_LABEL[e.category].toLowerCase()].includes(d.toLowerCase()) ? "" : d;
 };
 
-// The app's Panel palette.
+// The app's Malam palette (src/app/globals.css).
 const C = {
-  paper: "#FAF8F3",
-  cream: "#F1EDE5",
-  ink: "#14171C",
-  soft: "#55524B",
-  line: "#CBC5BA",
-  navy: "#1C2A3A",
+  night: "#000000",
+  raised: "#16181A",
+  onNightSoft: "#B8B8BD", // white at ~72% on black, as a solid colour for print
+  paper: "#FFFFFF",
+  card: "#F4F4F4",
+  line: "#E2E2E7",
+  ink: "#191C1F",
+  soft: "#505A63",
+  cobalt: LOGO_COBALT,
   orange: "#D9390F",
   orangeText: "#B8300C",
-  blush: "#F7DED3",
-  mint: "#DDE4EC",
+  mint: "#E6F4EA", mintDeep: "#1E6B34",
+  blush: "#FBE4DC", blushDeep: "#A32C0B",
+  peri: "#EEEEF1", periDeep: "#3A3D40",
+  butter: "#FBF0CF", butterDeep: "#6B5210",
 };
 
 const s = StyleSheet.create({
-  page: { paddingTop: 30, paddingBottom: 44, paddingHorizontal: 28, fontSize: 7.6, fontFamily: "Space Grotesk", color: C.ink, backgroundColor: C.paper, lineHeight: 1.3 },
-  eyebrow: { fontSize: 6.6, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase", color: C.soft },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", borderBottomWidth: 1.5, borderColor: C.ink, paddingBottom: 9 },
-  title: { fontSize: 20, fontWeight: 600, letterSpacing: -0.4, marginTop: 4, lineHeight: 1.2 },
-  // A box with the app's hard shadow: a thicker right and bottom edge.
-  box: { borderWidth: 1.2, borderRightWidth: 3, borderBottomWidth: 3, borderColor: C.ink, borderRadius: 2.5, backgroundColor: C.paper },
-  kpiRow: { flexDirection: "row", gap: 7, marginTop: 12 },
-  kpi: { flex: 1, paddingVertical: 7, paddingHorizontal: 8 },
-  kpiValue: { fontSize: 12.5, fontWeight: 600, letterSpacing: -0.3, marginTop: 4 },
-  cols: { flexDirection: "row", gap: 9, marginTop: 12, alignItems: "flex-start" },
-  section: { marginBottom: 10 },
-  sectionTitle: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5, paddingHorizontal: 6, borderBottomWidth: 1.2, borderColor: C.ink },
-  headRow: { flexDirection: "row", backgroundColor: C.navy, color: "#FFFFFF" },
-  head: { fontSize: 6.4, fontWeight: 600, letterSpacing: 0.6, textTransform: "uppercase", paddingVertical: 4, paddingHorizontal: 4 },
-  row: { flexDirection: "row", alignItems: "center", borderBottomWidth: 0.5, borderColor: C.line, minHeight: 14.5 },
-  cell: { paddingVertical: 2.6, paddingHorizontal: 4 },
-  totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5, paddingHorizontal: 6, borderTopWidth: 1.2, borderColor: C.ink, fontWeight: 600 },
+  page: { paddingBottom: 46, fontSize: 7.6, fontFamily: "Space Grotesk", color: C.ink, backgroundColor: C.paper, lineHeight: 1.3 },
+  band: { backgroundColor: C.night, color: "#FFFFFF", paddingTop: 26, paddingBottom: 22, paddingHorizontal: 28 },
+  brandRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  brand: { flexDirection: "row", alignItems: "center", gap: 7 },
+  wordmark: { fontSize: 13, fontWeight: 600, letterSpacing: -0.4 },
+  label: { fontSize: 7, color: C.soft },
+  labelNight: { fontSize: 7, color: C.onNightSoft },
+  title: { fontSize: 30, fontWeight: 600, letterSpacing: -1, lineHeight: 1, marginTop: 16 },
+  kpiRow: { flexDirection: "row", gap: 7, marginTop: 16 },
+  kpi: { flex: 1, borderRadius: 10, backgroundColor: C.raised, paddingVertical: 9, paddingHorizontal: 10 },
+  kpiValue: { fontSize: 12.5, fontWeight: 600, letterSpacing: -0.4, marginTop: 5 },
+  body: { paddingHorizontal: 28 },
+  cols: { flexDirection: "row", gap: 10, marginTop: 16, alignItems: "flex-start" },
+  card: { borderRadius: 10, backgroundColor: C.card, padding: 8, marginBottom: 10 },
+  cardTitle: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingHorizontal: 2, paddingBottom: 7 },
+  cardTitleText: { fontSize: 9.5, fontWeight: 600, letterSpacing: -0.2 },
+  headRow: { flexDirection: "row", backgroundColor: C.night, color: "#FFFFFF", borderRadius: 6 },
+  head: { fontSize: 6.6, fontWeight: 600, paddingVertical: 4.5, paddingHorizontal: 4 },
+  row: { flexDirection: "row", alignItems: "center", borderBottomWidth: 0.5, borderColor: C.line, minHeight: 15 },
+  cell: { paddingVertical: 2.8, paddingHorizontal: 4 },
+  totalRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 6, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 6, backgroundColor: C.paper, fontWeight: 600 },
   right: { textAlign: "right" },
   center: { textAlign: "center" },
   bold: { fontWeight: 600 },
   muted: { color: C.soft },
-  chip: { fontSize: 6.2, fontWeight: 600, letterSpacing: 0.4, textTransform: "uppercase", borderWidth: 0.9, borderRadius: 1.5, paddingTop: 1.6, paddingBottom: 0.8, paddingHorizontal: 3, lineHeight: 1, alignSelf: "center" },
-  sumRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4, paddingHorizontal: 6, borderBottomWidth: 0.5, borderColor: C.line },
-  footer: { position: "absolute", bottom: 18, left: 28, right: 28, flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.5, borderColor: C.line, paddingTop: 5 },
+  chip: { fontSize: 6.4, fontWeight: 600, borderRadius: 6, paddingTop: 1.8, paddingBottom: 1.2, paddingHorizontal: 5, lineHeight: 1, alignSelf: "center" },
+  sumRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4.5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderColor: C.line },
+  closing: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 8, backgroundColor: C.night, color: "#FFFFFF" },
+  footer: { position: "absolute", bottom: 18, left: 28, right: 28, flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.5, borderColor: C.line, paddingTop: 6 },
   footerText: { fontSize: 6.6, color: C.soft },
 });
 
@@ -94,17 +106,30 @@ type Summary = ReturnType<typeof summarize>;
 type Props = { period: Period; summary: Summary };
 
 function chipStyle(status: RoomStatus) {
-  if (status === "LUNAS") return { color: C.navy, borderColor: C.navy, backgroundColor: C.mint };
-  if (status === "TUNDA_BAYAR") return { color: C.orangeText, borderColor: C.orangeText, backgroundColor: C.blush };
-  if (status === "TAHUNAN") return { color: C.navy, borderColor: C.navy, backgroundColor: C.paper };
-  return { color: C.soft, borderColor: C.soft, backgroundColor: C.cream };
+  if (status === "LUNAS") return { color: C.mintDeep, backgroundColor: C.mint };
+  if (status === "TUNDA_BAYAR") return { color: C.blushDeep, backgroundColor: C.blush };
+  if (status === "RUSAK") return { color: C.butterDeep, backgroundColor: C.butter };
+  return { color: C.periDeep, backgroundColor: C.peri };
 }
 
-function SectionTitle({ title, note }: { title: string; note?: string }) {
+// The grid logo (src/lib/logo-grid.ts), white with its cobalt stamp, for the black band.
+function Logo({ size }: { size: number }) {
   return (
-    <View style={s.sectionTitle}>
-      <Text style={s.eyebrow}>{title}</Text>
-      {note ? <Text style={[s.eyebrow, { color: C.ink }]}>{note}</Text> : null}
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      <Rect x={0} y={0} width={100} height={100} rx={22} fill={C.raised} />
+      {LOGO_CELLS.map((c) => (
+        <Rect key={`${c.x}-${c.y}`} x={c.x} y={c.y} width={LOGO_CELL} height={LOGO_CELL} rx={LOGO_RADIUS}
+          fill={c.kind === "stamp" ? C.cobalt : "#FFFFFF"} fillOpacity={c.kind === "dim" ? LOGO_DIM_OPACITY : 1} />
+      ))}
+    </Svg>
+  );
+}
+
+function CardTitle({ title, note }: { title: string; note?: string }) {
+  return (
+    <View style={s.cardTitle}>
+      <Text style={s.cardTitleText}>{title}</Text>
+      {note ? <Text style={s.label}>{note}</Text> : null}
     </View>
   );
 }
@@ -134,35 +159,38 @@ export function MonthlyReport({ period, summary }: Props) {
   return (
     <Document title={`Laporan Bulanan Kost Mujair 12 - ${bulan.toUpperCase()} ${period.year}`} author="HamidKost">
       <Page size="A4" style={s.page}>
-        <View style={s.header}>
-          <View>
-            <Text style={s.eyebrow}>Laporan arus kas · Kost Mujair 12</Text>
-            <Text style={s.title}>{bulan} {period.year}</Text>
-          </View>
-          <View style={{ alignItems: "flex-end" }}>
-            <Text style={{ fontSize: 9, fontWeight: 600, letterSpacing: 1 }}>HAMIDKOST</Text>
-            <Text style={[s.muted, { fontSize: 6.8, marginTop: 2 }]}>Dibuat {tanggal(todayJakarta())}</Text>
-          </View>
-        </View>
-
-        <View style={s.kpiRow}>
-          {kpis.map((k) => (
-            <View key={k.label} style={[s.box, s.kpi]}>
-              <Text style={s.eyebrow}>{k.label}</Text>
-              <Text style={s.kpiValue}>{rp(k.value)}</Text>
+        {/* The night band: brand, month, key figures. */}
+        <View style={s.band}>
+          <View style={s.brandRow}>
+            <View style={s.brand}>
+              <Logo size={22} />
+              <Text style={s.wordmark}>HamidKost.</Text>
             </View>
-          ))}
-          <View style={[s.box, s.kpi, { backgroundColor: C.navy }]}>
-            <Text style={[s.eyebrow, { color: "#FFFFFF" }]}>Saldo kas akhir</Text>
-            <Text style={[s.kpiValue, { color: "#FFFFFF" }]}>{rp(summary.closingBalance)}</Text>
+            <View style={{ alignItems: "flex-end" }}>
+              <Text style={s.labelNight}>Laporan arus kas · Kost Mujair 12</Text>
+              <Text style={[s.labelNight, { marginTop: 2 }]}>Dibuat {tanggal(todayJakarta())}</Text>
+            </View>
+          </View>
+          <Text style={s.title}>{bulan} {period.year}</Text>
+          <View style={s.kpiRow}>
+            {kpis.map((k) => (
+              <View key={k.label} style={s.kpi}>
+                <Text style={s.labelNight}>{k.label}</Text>
+                <Text style={s.kpiValue}>{rp(k.value)}</Text>
+              </View>
+            ))}
+            <View style={[s.kpi, { backgroundColor: C.cobalt }]}>
+              <Text style={[s.labelNight, { color: "#FFFFFF" }]}>Saldo kas akhir</Text>
+              <Text style={s.kpiValue}>{rp(summary.closingBalance)}</Text>
+            </View>
           </View>
         </View>
 
-        <View style={s.cols}>
+        <View style={[s.body, s.cols]}>
           {/* Left: every room, then other income with the opening balance. */}
           <View style={{ flex: 1 }}>
-            <View style={[s.box, s.section]}>
-              <SectionTitle title="Pemasukan sewa kamar" note={`${paid}/${monthly.length} lunas`} />
+            <View style={s.card}>
+              <CardTitle title="Pemasukan sewa kamar" note={`${paid}/${monthly.length} lunas`} />
               <View style={s.headRow}>
                 <Text style={[s.head, s.center, { width: 18 }]}>No</Text>
                 <Text style={[s.head, { flex: 1 }]}>Kamar</Text>
@@ -186,7 +214,7 @@ export function MonthlyReport({ period, summary }: Props) {
                 );
               })}
               {rooms.some((r) => r.status === "TAHUNAN") && (
-                <Text style={[s.cell, s.muted, { fontSize: 6.6, paddingHorizontal: 6 }]}>
+                <Text style={[s.cell, s.muted, { fontSize: 6.6 }]}>
                   Kamar tahunan dibayar sekali setahun; pembayarannya tercatat di Pemasukan tambahan pada bulan dibayar.
                 </Text>
               )}
@@ -196,15 +224,15 @@ export function MonthlyReport({ period, summary }: Props) {
               </View>
             </View>
 
-            <View style={[s.box, s.section]}>
-              <SectionTitle title="Pemasukan tambahan & saldo awal" />
+            <View style={s.card}>
+              <CardTitle title="Pemasukan tambahan & saldo awal" />
               <View style={s.headRow}>
                 <Text style={[s.head, s.center, { width: 18 }]}>No</Text>
                 <Text style={[s.head, { flex: 1 }]}>Keterangan</Text>
                 <Text style={[s.head, s.right, { width: 66 }]}>Nominal</Text>
               </View>
               <View style={s.row} wrap={false}>
-                <Text style={[s.cell, s.center, s.muted, { width: 18 }]}>—</Text>
+                <Text style={[s.cell, s.center, s.muted, { width: 18 }]}>-</Text>
                 <Text style={[s.cell, s.bold, { flex: 1 }]}>Saldo kas awal (saldo akhir {bulanLabel(prev.year, prev.month)})</Text>
                 <Text style={[s.cell, s.right, s.bold, { width: 66 }]}>{rp(summary.openingBalance)}</Text>
               </View>
@@ -226,8 +254,8 @@ export function MonthlyReport({ period, summary }: Props) {
 
           {/* Right: expenses, then the cash-flow summary. */}
           <View style={{ flex: 1.08 }}>
-            <View style={[s.box, s.section]}>
-              <SectionTitle title="Pengeluaran operasional" note={`${period.expenses.length} transaksi`} />
+            <View style={s.card}>
+              <CardTitle title="Pengeluaran operasional" note={`${period.expenses.length} transaksi`} />
               <View style={s.headRow}>
                 <Text style={[s.head, s.center, { width: 18 }]}>No</Text>
                 <Text style={[s.head, { width: 74 }]}>Kategori</Text>
@@ -250,25 +278,25 @@ export function MonthlyReport({ period, summary }: Props) {
               </View>
             </View>
 
-            <View style={[s.box, s.section]}>
-              <SectionTitle title="Ringkasan arus kas" />
+            <View style={s.card}>
+              <CardTitle title="Ringkasan arus kas" />
               {summaryRows.map(([label, value, strong]) => (
                 <View key={label} style={s.sumRow}>
                   <Text style={strong ? s.bold : {}}>{label}</Text>
                   <Text style={[s.bold, value < 0 ? { color: C.orangeText } : {}]}>{rp(value)}</Text>
                 </View>
               ))}
-              <View style={[s.sumRow, { backgroundColor: C.navy, color: "#FFFFFF", borderBottomWidth: 0, paddingVertical: 6 }]}>
+              <View style={s.closing}>
                 <Text style={s.bold}>Saldo kas akhir</Text>
-                <Text style={[s.bold, { fontSize: 9 }]}>{rp(summary.closingBalance)}</Text>
+                <Text style={[s.bold, { fontSize: 10.5, letterSpacing: -0.3 }]}>{rp(summary.closingBalance)}</Text>
               </View>
             </View>
           </View>
         </View>
 
-        <View style={s.footer}>
+        <View style={s.footer} fixed>
           <Text style={s.footerText}>HamidKost · Laporan bulanan Kost Mujair 12 · {bulan} {period.year}</Text>
-          <Text style={s.footerText}>Dibuat dari aplikasi HamidKost</Text>
+          <Text style={s.footerText} render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
         </View>
       </Page>
     </Document>
