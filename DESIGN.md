@@ -84,7 +84,7 @@ Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto oran
 ## Layout
 
 - **One column on every screen size**, `max-w-[560px]`, centred. No sidebar.
-- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle (links to Ringkasan). On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
+- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle with the **HamidKost.** wordmark beside it (set like the Login title; together they link to Ringkasan). On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
 - **The band** (`band` utility) runs full-bleed from inside the column: `margin-inline: calc(50% - 50vw)` with matching padding. Each screen's first element is a band with `-mt-5`, so it joins the header. `PageHeader` renders it, with an optional `back` link row. Ringkasan draws its own.
 - **Page tabs** at the end of each page: a grey pill rail (`bg-card`). The current page is the black pill. Order: Ringkasan, Pengingat, Kamar, Buku kas. **No fixed bottom bar** (it breaks in iOS Safari).
 - Spacing on Tailwind's 4px scale. Card padding `p-4`. Tap targets are at least 44px. Buttons are 48px, inputs 56px.
@@ -133,8 +133,8 @@ Since 2026-12-01 the base components are shadcn/ui (Radix underneath): `button`,
 - **Sheet:** bottom sheet with 24px top corners on phones, centred 24px dialog from `md` up, `bg-night/60` backdrop.
 - **Switch:** 48×28 track, black when on.
 - **Toaster (sonner):** one black 20px toast at a time, bottom centre, actions as translucent white pills.
-- **Icons:** our own `icons.tsx` everywhere, including inside these files. `lucide-react` (the shadcn default) is not installed; replace its imports when adding a component.
-- **Adding a component:** `npx shadcn@latest add <name>`. Then swap any `lucide-react` icons for `icons.tsx`, make sure `cn` comes from `@/lib/utils` (the CLI once put in an npm package called `cn` by mistake), and restyle it to this file before using it.
+- **Icons:** Lucide (`lucide-react`, the shadcn default, chosen 2026-12-01 over Phosphor, Tabler, Remix and Material). Import from `icons.tsx` (`IconHome`, `IconBell`, …), never from `lucide-react` directly, so the set stays swappable in one file. A shadcn component that imports lucide can stay as it is, or switch to the `icons.tsx` name.
+- **Adding a component:** `npx shadcn@latest add <name>`. Then make sure `cn` comes from `@/lib/utils` (the CLI once put in an npm package called `cn` by mistake), and restyle it to this file before using it.
 
 ### App components (`src/components/`, built on the primitives)
 - `kit-client.tsx`:
@@ -148,7 +148,7 @@ Since 2026-12-01 the base components are shadcn/ui (Radix underneath): `button`,
 - `ui.tsx`: `PageHeader` (band, with `back`, eyebrow, title, subtitle, actions), `StatCard`, `Section`, `StatusPill`, `WaButton` (orange pill or circle), `Empty`, `Money`.
 - `kit.tsx`: `ListRow`, `Avatar`, `IconBadge` (round tinted), `CountPill`, `Chevron`, `RentProgress` (black segments on a white pill track).
 - `nav.tsx`: `AppHeader`, `PageTabs`. The header circles (logo, bell, AD) are hand-made for the band.
-- `icons.tsx`: hand-drawn line icons on a 24px grid, stroked in `currentColor`. No icon libraries, no emoji as icons.
+- `icons.tsx`: the app's icon names mapped to Lucide (24px, 2px round strokes, `currentColor`). It translates `width`/`height` to Lucide's `size`. WhatsApp is drawn here in the same stroke style because Lucide has no brand icons. No emoji as icons.
 
 ### Utilities (`globals.css`)
 - `band`: full-bleed night band. `night-card`: raised card on the band.
@@ -183,7 +183,17 @@ It echoes the room grid on Ringkasan.
 - **Rules:** keep the cobalt stamp in the bottom row, third column, and never recolour lit cells. On white, the lit cells are ink `#191C1F`.
 - **History:** it replaced the HK letters with the orange block, which were used up to 2026-12.on black.
 
-The monthly PDF (`src/lib/report-pdf.tsx`) keeps its own print styling and is not part of this system.
+### Monthly PDF (`src/lib/report-pdf.tsx`)
+Since 2026-12-01 the PDF follows Malam. It keeps the original sheet's layout: rooms on the left, expenses and the summary on the right.
+- **Top of the page:** a black band with the grid logo, "HamidKost.", the month as a large title, and the key figures on raised cards. The closing balance is on the cobalt card.
+- **Below the band:** grey 10pt-radius cards on white, a black table head, tinted pill chips, orange only for unpaid rent, and the closing balance on a black row.
+- **Footer:** page numbers.
+
+Downloads go through `ReportDownload` (`src/components/report-download.tsx`), not a plain link, so they work in the iPhone home-screen app.
+- The button fetches the PDF with the page's own session.
+- On touch devices it opens the share sheet (Simpan ke File, WhatsApp). On computers it saves the file.
+- If iOS blocks the share after a slow fetch, the button turns into "Simpan PDF" for one more tap.
+- The route (`/kas/[period]/report`) still serves the file as an attachment, with an RFC 6266 `filename*`. The file name comes from `src/lib/report-name.ts`.
 
 ## Motion
 
@@ -222,7 +232,7 @@ The Admin asked to set this file's "no decoration / no count-up" rules aside and
 ### Don't
 - Add shadows, gradients, blur, borders on cards, or square corners on controls.
 - Use uppercase or tracked-caps labels.
-- Add a second brand colour, a second font, an icon library or emoji icons.
+- Add a second brand colour, a second font, a second icon library or emoji icons.
 - Put black text or a black pill on the band (use the white pill), or a dark card on a dark card beyond `night-raised`.
 - Add a fixed bottom bar, a sidebar or a multi-column desktop layout.
 - Bring back the dropped "delights": robot, coins, count-up numbers, new-month card. No status filter on Kamar.

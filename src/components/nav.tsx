@@ -49,10 +49,12 @@ export function AppHeader({ notifications, ...nav }: NavProps & { notifications:
     // The top of the night band: black, joined to each page's own band below it.
     <header className="sticky top-0 z-40 bg-night text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="relative mx-auto flex h-16 max-w-[560px] items-center justify-between gap-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-        {/* Three 44px circles: the grid logo and the bell raised dark, the menu in white. */}
-        <Link href="/" aria-label="HamidKost, ke Ringkasan"
-          className="press grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-night-raised text-white hover:bg-night-hover">
-          <HkMark className="h-full w-full" />
+        {/* Logo circle with the wordmark beside it, as on Login; the bell raised dark and the menu in white on the right. */}
+        <Link href="/" aria-label="HamidKost, ke Ringkasan" className="press group flex min-w-0 items-center gap-2.5">
+          <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-night-raised text-white group-hover:bg-night-hover">
+            <HkMark className="h-full w-full" />
+          </span>
+          <span aria-hidden className="h-display truncate text-[1.375rem] leading-none">HamidKost.</span>
         </Link>
         <div className="flex items-center gap-2.5">
           <NotificationBell notifications={notifications} />
