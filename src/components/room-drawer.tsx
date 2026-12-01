@@ -16,6 +16,7 @@ import { PartPayButton } from "./part-pay";
 import { PromiseButton } from "./promise";
 import { useQuickAdd } from "./quick-add";
 import { Money, StatusPill, WaButton } from "./ui";
+import { buttonVariants } from "@/components/shadcn/button";
 
 export type DrawerRoom = {
   id: string;
@@ -134,7 +135,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
 
   const editLink = room && (
     <Link href={`/kamar/${room.number}`} aria-label={`Edit kamar ${room.number}`}
-      className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-navy text-white hover:bg-navy-hover">
+      className={buttonVariants({ size: "icon" })}>
       <IconEdit width={20} />
     </Link>
   );
@@ -227,7 +228,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
               {t.notes && <p className="rounded-[16px] border border-line px-4 py-3 text-sm break-words whitespace-pre-line">{t.notes}</p>}
             </>
           ) : (
-            <button type="button" className="btn-primary" onClick={() => { onClose(); open("tenant", { roomId: room.id }); }}>
+            <button type="button" className={buttonVariants()} onClick={() => { onClose(); open("tenant", { roomId: room.id }); }}>
               Tambah penghuni ke kamar {room.number}
             </button>
           )}
@@ -260,7 +261,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
               </span>
               <ConfirmButton message={`Keluarkan ${t.name} dari kamar ${room.number}?`} aria-label={`Keluarkan ${t.name}`}
                 confirmText="Ya, keluarkan" pendingText="Memproses…"
-                className="btn-secondary btn-sm shrink-0">
+                className={buttonVariants({ variant: "secondary", size: "sm", className: "shrink-0" })}>
                 Keluarkan
               </ConfirmButton>
             </form>

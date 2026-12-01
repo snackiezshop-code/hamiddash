@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { toggleTransfer } from "@/app/actions";
 import { rupiah } from "@/lib/format";
-import { SubmitButton } from "./forms";
 import { SwitchSubmit } from "./kit-client";
 import { runUndo, toast } from "./toast";
 
@@ -43,7 +43,14 @@ export function TransferToggle({ id, sent, amount, name, variant, className = ""
       <input type="hidden" name="sent" value={sent ? "0" : "1"} />
       {variant === "switch"
         ? <SwitchSubmit checked={sent} label={`Transfer ke ${name} terkirim`} />
-        : <SubmitButton className={className} aria-pressed={sent}>{children}</SubmitButton>}
+        : <RowSubmit className={className} aria-pressed={sent}>{children}</RowSubmit>}
     </form>
   );
+}
+
+// The whole checklist row is the submit button here, styled by the caller, so it is a plain button
+// rather than a shadcn Button pill. Disabled while the toggle saves.
+function RowSubmit({ children, ...rest }: ComponentProps<"button">) {
+  const { pending } = useFormStatus();
+  return <button type="submit" disabled={pending} {...rest}>{children}</button>;
 }

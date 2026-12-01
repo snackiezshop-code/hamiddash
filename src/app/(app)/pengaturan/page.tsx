@@ -6,6 +6,8 @@ import { rupiah } from "@/lib/format";
 import { BankAccount } from "@/components/bank";
 import { SwitchSubmit } from "@/components/kit-client";
 import { IconPlus } from "@/components/icons";
+import { Input } from "@/components/shadcn/input";
+import { Label } from "@/components/shadcn/label";
 
 export default async function SettingsPage() {
   const recipients = await db.recipient.findMany({ orderBy: { createdAt: "asc" } });
@@ -36,14 +38,14 @@ export default async function SettingsPage() {
                   </summary>
                   <form action={updateRecipientBank} className="mt-2 grid grid-cols-[6rem_minmax(0,1fr)] gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_auto]">
                     <input type="hidden" name="id" value={r.id} />
-                    <input name="bankName" defaultValue={r.bankName ?? ""} placeholder="BSI" aria-label={`Bank ${r.name}`} className="field" />
-                    <input name="accountNumber" defaultValue={r.accountNumber ?? ""} inputMode="numeric" placeholder="Nomor rekening"
-                      aria-label={`Nomor rekening ${r.name}`} className="field num" />
-                    <input name="accountHolder" defaultValue={r.accountHolder ?? ""} placeholder="Atas nama"
-                      aria-label={`Atas nama rekening ${r.name}`} className="field col-span-2 sm:col-span-1" />
+                    <Input name="bankName" defaultValue={r.bankName ?? ""} placeholder="BSI" aria-label={`Bank ${r.name}`} />
+                    <Input name="accountNumber" defaultValue={r.accountNumber ?? ""} inputMode="numeric" placeholder="Nomor rekening"
+                      aria-label={`Nomor rekening ${r.name}`} className="num" />
+                    <Input name="accountHolder" defaultValue={r.accountHolder ?? ""} placeholder="Atas nama"
+                      aria-label={`Atas nama rekening ${r.name}`} className="col-span-2 sm:col-span-1" />
                     <AmountInput name="monthlyAmount" defaultValue={r.monthlyAmount} placeholder="Nominal transfer"
-                      aria-label={`Nominal transfer ke ${r.name}`} className="field num col-span-2 sm:col-span-3" />
-                    <SubmitButton className="btn-primary btn-sm" pendingText="Menyimpan…">Simpan</SubmitButton>
+                      aria-label={`Nominal transfer ke ${r.name}`} className="num col-span-2 sm:col-span-3" />
+                    <SubmitButton size="sm" pendingText="Menyimpan…">Simpan</SubmitButton>
                   </form>
                 </details>
               </li>
@@ -58,33 +60,33 @@ export default async function SettingsPage() {
         <form action={addRecipient} className="card flex flex-col gap-3">
           <h2 className="eyebrow text-ink-soft">Tambah penerima</h2>
           <div>
-            <label className="label" htmlFor="name">Nama</label>
-            <input id="name" name="name" required className="field" />
+            <Label htmlFor="name">Nama</Label>
+            <Input id="name" name="name" required />
           </div>
           <div>
-            <label className="label" htmlFor="role">Peran</label>
-            <input id="role" name="role" list="roles" className="field" placeholder="Pengurus / Pewaris / Bank" />
+            <Label htmlFor="role">Peran</Label>
+            <Input id="role" name="role" list="roles" placeholder="Pengurus / Pewaris / Bank" />
             <datalist id="roles">
               <option value="Pengurus" /><option value="Pewaris" /><option value="Bank" />
             </datalist>
           </div>
           <div className="grid grid-cols-[6rem_1fr] gap-2">
             <div>
-              <label className="label" htmlFor="bankName">Bank</label>
-              <input id="bankName" name="bankName" className="field" placeholder="BSI" />
+              <Label htmlFor="bankName">Bank</Label>
+              <Input id="bankName" name="bankName" placeholder="BSI" />
             </div>
             <div>
-              <label className="label" htmlFor="accountNumber">Nomor rekening</label>
-              <input id="accountNumber" name="accountNumber" inputMode="numeric" className="field num" />
+              <Label htmlFor="accountNumber">Nomor rekening</Label>
+              <Input id="accountNumber" name="accountNumber" inputMode="numeric" className="num" />
             </div>
           </div>
           <div>
-            <label className="label" htmlFor="accountHolder">Atas nama</label>
-            <input id="accountHolder" name="accountHolder" className="field" />
+            <Label htmlFor="accountHolder">Atas nama</Label>
+            <Input id="accountHolder" name="accountHolder" />
           </div>
           <div>
-            <label className="label" htmlFor="monthlyAmount">Nominal transfer</label>
-            <AmountInput id="monthlyAmount" name="monthlyAmount" className="field num" />
+            <Label htmlFor="monthlyAmount">Nominal transfer</Label>
+            <AmountInput id="monthlyAmount" name="monthlyAmount" className="num" />
           </div>
           <SubmitButton pendingText="Menyimpan…"><IconPlus width={16} /> Tambah penerima</SubmitButton>
         </form>

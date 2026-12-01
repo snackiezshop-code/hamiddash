@@ -1,24 +1,16 @@
-// The HK mark (logo/HK-logo.svg): the letters on a card with a hard shadow, orange block top right.
-// Drawn from the theme tokens so it follows any palette change.
-// `tile` draws only the letters and the block, centred with a margin, for a parent that is the shape
-// itself: the white circle in the header and on Login, matching the round bell and menu buttons.
-// `full` is the original card artwork, kept for reference; the UI uses `tile`.
-export function HkMark({ className = "h-10 w-10", variant = "full" }: { className?: string; variant?: "full" | "tile" }) {
-  const face = (
-    <>
-      <rect x="83" y="20" width="19" height="19" fill="var(--color-orange)" stroke="var(--color-ink)" strokeWidth="3" />
-      <path d="M30 44h10v19h18V44h10v48H58V71H40v21H30zM76 44h10v20l17-20h12L96 66l20 26h-12L89 72l-3 3v17H76z" fill="var(--color-ink)" />
-    </>
-  );
-  if (variant === "tile") {
-    // Centred with a margin all round, so the letters sit at about the weight of the bell icon and "AD".
-    return <svg viewBox="11 -6 124 124" className={className} aria-hidden>{face}</svg>;
-  }
+import { LOGO_CELL, LOGO_CELLS, LOGO_DIM_OPACITY, LOGO_RADIUS } from "@/lib/logo-grid";
+
+// The HamidKost mark: sixteen room cells, the lit ones drawing an H, one cobalt stamp (see
+// src/lib/logo-grid.ts). Lit and dim cells take currentColor, so set the text colour on the parent:
+// white on the night band (header, Login), ink on white.
+export function HkMark({ className = "h-10 w-10" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 132 132" className={className} aria-hidden>
-      <rect x="18" y="18" width="106" height="106" rx="10" fill="var(--color-ink)" />
-      <rect x="8" y="8" width="106" height="106" rx="10" fill="var(--color-card)" stroke="var(--color-ink)" strokeWidth="4" />
-      {face}
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      {LOGO_CELLS.map((c) => (
+        <rect key={`${c.x}-${c.y}`} x={c.x} y={c.y} width={LOGO_CELL} height={LOGO_CELL} rx={LOGO_RADIUS}
+          fill={c.kind === "stamp" ? "var(--color-cobalt)" : "currentColor"}
+          opacity={c.kind === "dim" ? LOGO_DIM_OPACITY : undefined} />
+      ))}
     </svg>
   );
 }

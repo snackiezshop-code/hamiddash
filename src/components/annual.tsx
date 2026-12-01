@@ -8,6 +8,9 @@ import { Sheet } from "./kit-client";
 import { AmountInput, SubmitButton } from "./forms";
 import { IconBanknote } from "./icons";
 import { runUndo, toast } from "./toast";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Label } from "@/components/shadcn/label";
+import { celebrate } from "./motion";
 
 export type AnnualTarget = {
   roomId: string;
@@ -22,7 +25,7 @@ export type AnnualTarget = {
 
 // Records a yearly-rent payment (a full year or one instalment) into this month's cash book. The
 // toast offers a WhatsApp thank-you and Batalkan, which removes the row and, for a first instalment, moves the term back.
-export function AnnualPayButton({ target, className = "btn-primary btn-sm", label = "Catat bayar tahunan" }: { target: AnnualTarget; className?: string; label?: string }) {
+export function AnnualPayButton({ target, className = buttonVariants({ size: "sm" }), label = "Catat bayar tahunan" }: { target: AnnualTarget; className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = target;
@@ -41,6 +44,7 @@ export function AnnualPayButton({ target, className = "btn-primary btn-sm", labe
               if (typeof res === "string") { setError(res); return; }
               setOpen(false);
               const amount = Number(fd.get("amount"));
+              celebrate();
               toast(`${rupiah(amount)} sewa tahunan Kamar ${t.roomNumber} dicatat`, [
                 ...(res.thanksHref ? [{ label: "Terima kasih", href: res.thanksHref }] : []),
                 { label: "Batalkan", onClick: () => { const u = new FormData(); u.set("id", res.id); runUndo(undoAnnualPayment(u)); } },
@@ -64,9 +68,9 @@ export function AnnualPayButton({ target, className = "btn-primary btn-sm", labe
             ))}
           </dl>
           <div>
-            <label className="label" htmlFor={`annual-${t.roomId}`}>Jumlah diterima (Rp)</label>
+            <Label htmlFor={`annual-${t.roomId}`}>Jumlah diterima (Rp)</Label>
             <AmountInput id={`annual-${t.roomId}`} name="amount" required defaultValue={t.remaining}
-              pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="field num" />
+              pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="num" />
           </div>
           <p className="-mt-2 text-xs text-ink-soft">
             {t.partial
@@ -74,7 +78,7 @@ export function AnnualPayButton({ target, className = "btn-primary btn-sm", labe
               : "Masuk ke Pemasukan lain bulan ini. Kontrak otomatis diperpanjang 12 bulan; kalau dibayar sebagian, sisanya tetap ditagih."}
           </p>
           {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
-          <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
+          <SubmitButton className="w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
         </form>
       </Sheet>
     </>

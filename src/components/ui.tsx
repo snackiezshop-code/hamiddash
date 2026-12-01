@@ -2,9 +2,12 @@ import type { ReactNode } from "react";
 import type { RoomStatus } from "@/generated/prisma/enums";
 import { STATUS_LABEL, STATUS_TONE, TONE_CLASS, type Tone, rupiah, rupiahShort, waLink } from "@/lib/format";
 import { IconWhatsApp } from "./icons";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Badge } from "@/components/shadcn/badge";
+import { NumberTicker } from "@/components/shadcn/number-ticker";
 
 export function StatusPill({ status }: { status: RoomStatus }) {
-  return <span className={`pill ${TONE_CLASS[STATUS_TONE[status]]}`}>{STATUS_LABEL[status]}</span>;
+  return <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>;
 }
 
 // Page title block on the night band, joined to the black header: a small line over the title
@@ -72,13 +75,13 @@ export function WaButton({ phone, text, label = "WhatsApp", iconOnly = false }: 
   if (iconOnly) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
-        className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange text-white">
+        className={buttonVariants({ variant: "due", size: "icon" })}>
         <IconWhatsApp width={20} height={20} />
       </a>
     );
   }
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-sm max-w-full bg-orange text-white">
+    <a href={href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "due", size: "sm", className: "max-w-full" })}>
       <IconWhatsApp width={18} className="shrink-0" />
       <span className="truncate">{label}</span>
     </a>
@@ -92,7 +95,8 @@ export function Empty({ children }: { children: ReactNode }) {
 // A headline rupiah figure: digits tight and tabular, "Rp" and the jt/rb suffix smaller and lighter
 // (DESIGN.md, money). `short` gives "Rp22,45 jt"; `signed` adds a "+" to positive amounts.
 // Screen readers get the plain text, since the visual split would otherwise read in pieces.
-export function Money({ value, short = false, signed = false, className = "" }: { value: number; short?: boolean; signed?: boolean; className?: string }) {
+// `animate`: the digits tick up from 0 (Magic UI Number Ticker) the first time the figure scrolls into view.
+export function Money({ value, short = false, signed = false, animate = false, className = "" }: { value: number; short?: boolean; signed?: boolean; animate?: boolean; className?: string }) {
   const text = (signed && value > 0 ? "+" : "") + (short ? rupiahShort(value) : rupiah(value));
   const m = text.match(/^([+-]?)Rp(.*?)( jt| rb)?$/);
   if (!m) return <span className={`money ${className}`}>{text}</span>;
@@ -101,8 +105,16 @@ export function Money({ value, short = false, signed = false, className = "" }: 
     <span className={`money ${className}`}>
       <span className="sr-only">{text}</span>
       <span aria-hidden>
-        {sign}<span className="money-unit mr-[0.1em]">Rp</span>{digits}{suffix && <span className="money-unit ml-[0.15em]">{suffix.trim()}</span>}
+        {sign}<span className="money-unit mr-[0.1em]">Rp</span>{animate ? <Ticker digits={digits} /> : digits}{suffix && <span className="money-unit ml-[0.15em]">{suffix.trim()}</span>}
       </span>
     </span>
   );
+}
+
+// Turns the formatted digits ("22,45" or "22.447.500") back into a number and ticks up to it,
+// keeping the same number of decimals so the end state matches the static figure exactly.
+function Ticker({ digits }: { digits: string }) {
+  const decimals = digits.includes(",") ? digits.split(",")[1].length : 0;
+  const n = Number(digits.replace(/\./g, "").replace(",", "."));
+  return <NumberTicker aria-hidden value={n} decimalPlaces={decimals} />;
 }

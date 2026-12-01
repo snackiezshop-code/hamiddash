@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconCheck, IconCopy } from "./icons";
+import { Badge } from "@/components/shadcn/badge";
 
 // Simple brand-colour marks; swap in official logo files if provided.
 const BANK_MARKS: Record<string, { bg: string; fg: string; accent?: string }> = {
@@ -11,7 +12,7 @@ const BANK_MARKS: Record<string, { bg: string; fg: string; accent?: string }> = 
 
 export function BankBadge({ bank }: { bank: string }) {
   const mark = BANK_MARKS[bank.toUpperCase()];
-  if (!mark) return <span className="pill text-ink-soft">{bank}</span>;
+  if (!mark) return <Badge tone="plain" className="text-ink-soft">{bank}</Badge>;
   return (
     <span
       className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-line px-1.5 text-[11px] font-bold tracking-wide"

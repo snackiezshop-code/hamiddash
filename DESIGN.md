@@ -84,7 +84,7 @@ Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto oran
 ## Layout
 
 - **One column on every screen size**, `max-w-[560px]`, centred. No sidebar.
-- **Header:** sticky, black. On the left, the HK logo in a white 44px circle (links to Ringkasan). On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
+- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle (links to Ringkasan). On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
 - **The band** (`band` utility) runs full-bleed from inside the column: `margin-inline: calc(50% - 50vw)` with matching padding. Each screen's first element is a band with `-mt-5`, so it joins the header. `PageHeader` renders it, with an optional `back` link row. Ringkasan draws its own.
 - **Page tabs** at the end of each page: a grey pill rail (`bg-card`). The current page is the black pill. Order: Ringkasan, Pengingat, Kamar, Buku kas. **No fixed bottom bar** (it breaks in iOS Safari).
 - Spacing on Tailwind's 4px scale. Card padding `p-4`. Tap targets are at least 44px. Buttons are 48px, inputs 56px.
@@ -115,18 +115,49 @@ No 1.5px ink borders. Borders, where needed, are 1px `line` hairlines (inputs, t
 
 ## Components
 
+### shadcn/ui primitives (`src/components/shadcn/`)
+Since 2026-12-01 the base components are shadcn/ui (Radix underneath): `button`, `input`, `textarea`, `label`, `badge`, `select`, `sheet`, `switch` and `sonner` (toasts). The folder is `shadcn/`, not `ui/`, because `src/components/ui.tsx` already exists; `components.json` points the CLI there. Each file is restyled to this system, and every shadcn colour name (`primary`, `background`, `ring`, `popover`, …) maps onto the tokens above in `globals.css`.
+
+- **Button.** Use `<Button>`, or `buttonVariants({ variant, size })` on a `<Link>` or `<a>`.
+  - `default`: black pill, one per screen.
+  - `secondary`: white pill with a hairline ring.
+  - `soft`: grey circle.
+  - `due`: orange, only for chasing what is due now.
+  - `ghost` and `link`.
+  - Sizes: `default` 48px, `sm` 44px on phones, `icon` 44px, `icon-lg` 48px.
+  - On the band, `default` turns into the white pill and `secondary` into a raised-black pill. This works through the `bv-primary` and `bv-secondary` marker classes (unlayered rules in `globals.css`), so links styled with `buttonVariants` invert too.
+- **Input / Textarea:** 56px, 12px corners, hairline border that turns ink on focus. `AmountInput` renders `Input`.
+- **Label:** 13px ink-soft, above its field. For a caption over a group of controls that is not a `<label>`, use the `label` utility on a `<span>`.
+- **Badge:** soft tinted pill, `tone` = `mint | blush | butter | peri | ink | white | plain`. `StatusPill` is `<Badge tone={STATUS_TONE[status]}>`.
+- **Select:** 48px pill trigger, white 16px panel with `shadow-float`, 44px rows.
+- **Sheet:** bottom sheet with 24px top corners on phones, centred 24px dialog from `md` up, `bg-night/60` backdrop.
+- **Switch:** 48×28 track, black when on.
+- **Toaster (sonner):** one black 20px toast at a time, bottom centre, actions as translucent white pills.
+- **Icons:** our own `icons.tsx` everywhere, including inside these files. `lucide-react` (the shadcn default) is not installed; replace its imports when adding a component.
+- **Adding a component:** `npx shadcn@latest add <name>`. Then swap any `lucide-react` icons for `icons.tsx`, make sure `cn` comes from `@/lib/utils` (the CLI once put in an npm package called `cn` by mistake), and restyle it to this file before using it.
+
+### App components (`src/components/`, built on the primitives)
+- `kit-client.tsx`:
+  - `Sheet` and `FormSheet` (shadcn Sheet with our header: a soft close circle, a centred title and a black confirm circle);
+  - `HeaderButton` (Button `icon`);
+  - `SelectPill` (shadcn Select; the value travels in a plain input so `name`, `required` and `autoSubmit` work in server-action forms);
+  - `SwitchSubmit` (shadcn Switch as a submit button, flips optimistically);
+  - `DuePills`, `Field` (Label + child), and `SegmentedLinks` (pill rail).
+- `forms.tsx`: `SubmitButton` (Button + pending text; pass `variant` and `size`, not classes), `ConfirmButton`, `AmountInput` and `AutoSubmitAmount`.
+- `toast.tsx`: `toast(message, actions)` and `runUndo()` on sonner. With two actions the first sits on the left. A link action opens in a new tab.
+- `ui.tsx`: `PageHeader` (band, with `back`, eyebrow, title, subtitle, actions), `StatCard`, `Section`, `StatusPill`, `WaButton` (orange pill or circle), `Empty`, `Money`.
+- `kit.tsx`: `ListRow`, `Avatar`, `IconBadge` (round tinted), `CountPill`, `Chevron`, `RentProgress` (black segments on a white pill track).
+- `nav.tsx`: `AppHeader`, `PageTabs`. The header circles (logo, bell, AD) are hand-made for the band.
+- `icons.tsx`: hand-drawn line icons on a 24px grid, stroked in `currentColor`. No icon libraries, no emoji as icons.
+
 ### Utilities (`globals.css`)
 - `band`: full-bleed night band. `night-card`: raised card on the band.
 - `card`: grey soft card, 20px, no border. `press`: scales to 98% when pressed.
-- `btn-primary`: **black pill** on white, one per screen. **On the band it turns into the white pill** (unlayered `:is(.band, .on-night) .btn-primary`), Revolut's main CTA.
-- `btn-secondary`: white pill with a hairline ring, which reads on white and on grey cards. On the band it is a raised-black pill.
-- `btn-sm`: compact pill, still 44px on phones.
-- `pill`: soft tinted badge in sentence case. Give it a tint (`bg-mint text-mint-deep`, …).
-- `field`: 56px input, 12px corners, hairline border that turns ink on focus. `label`: 13px ink-soft.
-- `eyebrow`, `h-display`, `num`.
+- `eyebrow`, `label` (caption on a span), `h-display`, `num`.
 - `note` + tone (`note-butter`, `note-blush`, `note-mint`, `note-peri`): tinted callout, 12px corners. Used for heads-ups and every form error (`role="alert"`). Set the text size where it is used.
 - `money` / `money-unit`: used by `<Money>`.
 - `on-night`: put it on a whole screen that is black (Login, 404) so buttons and focus rings invert, as on the band.
+- The old `btn-*`, `pill` and `field` utilities are gone. Use Button, Badge and Input.
 
 ### Patterns
 - **Money:** headline rupiah figures use `<Money value short? signed?>`. The digits are tight and tabular, with "Rp" and "jt"/"rb" at 0.6em and 75% opacity. Screen readers get the plain string. Amounts inside a sentence or a row stay plain `rupiah()` with `.num`.
@@ -134,19 +165,38 @@ No 1.5px ink borders. Borders, where needed, are 1px `line` hairlines (inputs, t
 - **Timeline:** Ringkasan's "Berikutnya". The date sits on a left rail, with round nodes on a 2px `line` rail. Items on the same day show their date once. The node is orange when due or late, otherwise a white ring.
 - **Pill rails:** page tabs and `SegmentedLinks`. The selected item is the black pill.
 
-### React (`src/components/`)
-- `ui.tsx`: `PageHeader` (band, with `back`, eyebrow, title, subtitle, actions), `StatCard`, `Section`, `StatusPill`, `WaButton` (orange pill or circle), `Empty`, `Money`.
-- `kit.tsx`: `ListRow`, `Avatar`, `IconBadge` (round tinted), `CountPill`, `Chevron`, `RentProgress` (black segments on a white pill track).
-- `kit-client.tsx`: `Sheet`, `HeaderButton` (round), `SelectPill`, `Switch` (round knob), `SegmentedLinks` (pill rail).
-- `nav.tsx`: `AppHeader`, `PageTabs`. `toast.tsx`: black 20px toast with pill actions (**Batalkan**).
-- `icons.tsx`: hand-drawn line icons on a 24px grid, stroked in `currentColor`. No icon libraries, no emoji as icons.
-
 ### Logo
-The HK mark (source: `logo/HK-logo.svg`) is `HkMark` in `src/components/logo.tsx`. In the UI it is always `variant="tile"` (letters and the orange block only), inside a white circle: 44px in the header, 64px on Login. The app icon (`src/app/icon.svg`, PNGs from `src/lib/hk-mark.tsx`) is the same: a white circle on black.
+"Grid 16 kamar" (chosen 2026-12-01 from five options made with the `design` skill). It has sixteen rounded cells, one per room of Kost Mujair 12:
+
+- the lit cells draw an **H**;
+- the other five are dim (22% opacity);
+- one cobalt cell is the brand stamp.
+
+It echoes the room grid on Ringkasan.
+
+- **Source of truth:** `src/lib/logo-grid.ts` (the cell pattern). Everything else is drawn from it:
+  - `HkMark` in `src/components/logo.tsx`: lit and dim cells use `currentColor`, the stamp uses `--color-cobalt`;
+  - `src/lib/hk-mark.tsx`: the app-icon PNGs;
+  - `src/app/icon.svg` and the files in `logo/`.
+- **Header:** white on a raised-black 44px circle, matching the bell. **Login:** a 64px raised-black tile shaped like the app icon.
+- **App icon:** white grid on black (`icon.svg`, `apple-icon`, `hk-512`). `logo/` holds `HK-logo.svg`, the 180 and 512 PNGs, and the bare mark for black and white backgrounds (`HK-mark-on-black.svg`, `HK-mark-on-white.svg`).
+- **Rules:** keep the cobalt stamp in the bottom row, third column, and never recolour lit cells. On white, the lit cells are ink `#191C1F`.
+- **History:** it replaced the HK letters with the orange block, which were used up to 2026-12.on black.
 
 The monthly PDF (`src/lib/report-pdf.tsx`) keeps its own print styling and is not part of this system.
 
 ## Motion
+
+### Magic UI animations (2026-12-01, the Admin's call)
+The Admin asked to set this file's "no decoration / no count-up" rules aside and try Magic UI (magicui.design, installed through the shadcn CLI as `@magicui/<name>` into `src/components/shadcn/`). These are deliberate. Keep them unless the Admin says otherwise.
+- **Number Ticker:** the hero counts on Ringkasan (`Tick` in `src/components/motion.tsx`) and `<Money animate>` (Ringkasan money cards, Buku kas saldo akhir, pemasukan and pengeluaran). It uses Indonesian grouping, and screen readers get the real figure.
+- **Blur Fade:** the Ringkasan hero, money cards, rent card and collect card blur in one after another.
+- **Border Beam:** a white-to-orange beam travels round the cobalt "Tagih sekarang" card while rent is due.
+- **Animated Circular Progress Bar:** `RentGauge` shows rent collected, beside the room bar.
+- **Animated List:** notification rows drop in one by one when the panel opens.
+- **Confetti** (`celebrate()`, canvas-confetti): a burst when a room is marked lunas, fully paid through Bayar sebagian, or annual rent is recorded. It is off under reduced motion.
+- Dependencies: `motion` and `canvas-confetti`. When adding more, refuse the CLI's offer to overwrite `button.tsx`, and remove the `cn` npm package if it sneaks in again.
+
 
 - Short and functional: 100ms press (scale), 200ms sheet and toast, 260ms rent-bar fill.
 - Every animation is off under `prefers-reduced-motion`.

@@ -6,6 +6,7 @@ import { INCOME_TAG, REMIND_OPTIONS, REPEAT_LABEL, REPEAT_OPTIONS, remindLabel }
 import { TASK_CATEGORIES } from "./kit";
 import { DuePills, Field, SelectPill } from "./kit-client";
 import { AmountInput } from "./forms";
+import { Input } from "@/components/shadcn/input";
 
 export type ReminderDefaults = {
   title?: string;
@@ -30,8 +31,8 @@ export function ReminderFields({ idPrefix, rooms, defaults = {} }: {
   return (
     <>
       <Field label="Yang perlu diingat" htmlFor={`${idPrefix}-title`}>
-        <input id={`${idPrefix}-title`} name="title" required defaultValue={defaults.title} autoComplete="off"
-          placeholder="Bayar jasa kebersihan" className="field" />
+        <Input id={`${idPrefix}-title`} name="title" required defaultValue={defaults.title} autoComplete="off"
+          placeholder="Bayar jasa kebersihan" />
       </Field>
       <DuePills name="dueDate" label="Tanggal" defaultValue={defaults.dueDate} />
       <div className="grid grid-cols-2 gap-3">
@@ -55,7 +56,7 @@ export function ReminderFields({ idPrefix, rooms, defaults = {} }: {
             ]} />
         </div>
         <Field label="Jumlah tetap" htmlFor={`${idPrefix}-amount`}>
-          <AmountInput id={`${idPrefix}-amount`} name="amount" defaultValue={defaults.amount} placeholder="Rp" className="field num" />
+          <AmountInput id={`${idPrefix}-amount`} name="amount" defaultValue={defaults.amount} placeholder="Rp" className="num" />
         </Field>
       </div>
       <p className="-mt-2 text-xs text-ink-soft">

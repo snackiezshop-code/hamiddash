@@ -2,22 +2,27 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { IconCheck, IconChevronDown, IconClose, type AppIcon } from "./icons";
+import { IconCheck, IconClose, type AppIcon } from "./icons";
 import { errorDetails, reportClientIssue } from "@/lib/client-log";
+import { cn } from "@/lib/utils";
+import { Button } from "./shadcn/button";
+import { Input } from "./shadcn/input";
+import { Label } from "./shadcn/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./shadcn/select";
+import { Sheet as SheetRoot, SheetContent, SheetHeader as SheetHeaderRow, SheetTitle } from "./shadcn/sheet";
+import { Switch } from "./shadcn/switch";
+
+// The app's own building blocks, made from the shadcn primitives in ./shadcn (DESIGN.md, components).
+// Their props stay as the screens already use them.
 
 // Round buttons for sheet headers: soft grey = secondary (close/back), black = primary (confirm).
-export function HeaderButton({ variant, className = "", children, ...rest }: ComponentProps<"button"> & { variant: "soft" | "solid" }) {
+export function HeaderButton({ variant, className, children, ...rest }: ComponentProps<"button"> & { variant: "soft" | "solid" }) {
   return (
-    <button type="button" {...rest}
-      className={`press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full disabled:opacity-50 ${
-        variant === "soft"
-          ? "bg-card text-ink hover:bg-cream"
-          : "bg-navy text-white hover:bg-navy-hover"
-      } ${className}`}>
+    <Button type="button" size="icon" variant={variant === "soft" ? "soft" : "default"} className={className} {...rest}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -31,38 +36,16 @@ function SubmitCircle({ label }: { label: string }) {
   );
 }
 
-// Drives a native modal <dialog> from the `open` prop. The dialog's own close event only
-// reports back when the user closed it, not when we closed it to switch to another sheet.
-function useModalDialog(open: boolean, onClose: () => void, onOpen?: () => void) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const openRef = useRef(open);
-  const onOpenRef = useRef(onOpen);
-  useEffect(() => {
-    onOpenRef.current = onOpen;
-  });
-  useEffect(() => {
-    openRef.current = open;
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      onOpenRef.current?.();
-      d.showModal();
-    }
-    if (!open && d.open) d.close();
-  }, [open]);
+// Padding shared by every sheet body, clearing the iPhone home indicator.
+const sheetBody = "px-5 pt-4";
+const sheetBottom = { paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" };
 
-  const dialogProps = {
-    ref,
-    onClose: () => { if (openRef.current) onClose(); },
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); onClose(); }
-    },
-    onClick: (e: React.MouseEvent) => { if (e.target === e.currentTarget) onClose(); },
-  };
-  return dialogProps;
+function Grabber() {
+  return <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden />;
 }
 
-// Bottom sheet on phones, centered dialog from md up. Native <dialog> gives Escape + focus trapping.
+// Bottom sheet on phones, centred dialog from md up (shadcn Sheet on Radix Dialog: focus trap,
+// Escape, outside tap). `onClose` only fires when the user closes it, not when `open` flips to false.
 export function Sheet({ open, onClose, title, children, headerRight }: {
   open: boolean;
   onClose: () => void;
@@ -70,30 +53,28 @@ export function Sheet({ open, onClose, title, children, headerRight }: {
   children: ReactNode;
   headerRight?: ReactNode;
 }) {
-  const dialog = useModalDialog(open, onClose);
-  const titleId = useId();
-
   return (
-    <dialog {...dialog} aria-labelledby={titleId}
-      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[24px] bg-paper p-0 text-ink backdrop:bg-night/60 md:inset-0 md:m-auto md:max-w-lg md:rounded-[24px]">
-      <div className="px-5 pt-4" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden />
-        <SheetHeader titleId={titleId} title={title} onClose={onClose} right={headerRight} />
-        {children}
-      </div>
-    </dialog>
+    <SheetRoot open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent aria-describedby={undefined}>
+        <div className={sheetBody} style={sheetBottom}>
+          <Grabber />
+          <SheetHeader title={title} onClose={onClose} right={headerRight} />
+          {children}
+        </div>
+      </SheetContent>
+    </SheetRoot>
   );
 }
 
-function SheetHeader({ titleId, title, onClose, right }: { titleId: string; title: string; onClose: () => void; right?: ReactNode }) {
+function SheetHeader({ title, onClose, right }: { title: string; onClose: () => void; right?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center gap-3">
+    <SheetHeaderRow>
       <HeaderButton variant="soft" onClick={onClose} aria-label="Tutup">
         <IconClose width={22} />
       </HeaderButton>
-      <h2 id={titleId} className="h-display min-w-0 flex-1 truncate text-center text-lg">{title}</h2>
+      <SheetTitle>{title}</SheetTitle>
       {right ?? <span className="h-11 w-11 shrink-0" aria-hidden />}
-    </div>
+    </SheetHeaderRow>
   );
 }
 
@@ -108,16 +89,19 @@ export function FormSheet({ open, onClose, title, submitLabel, action, children,
   children: ReactNode;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const dialog = useModalDialog(open, onClose, () => setError(null));
-  const titleId = useId();
+  // A fresh open starts without the last attempt's error.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setError(null);
+  }
 
   return (
-    <dialog {...dialog} aria-labelledby={titleId}
-      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[24px] bg-paper p-0 text-ink backdrop:bg-night/60 md:inset-0 md:m-auto md:max-w-lg md:rounded-[24px]">
-      {open && (
+    <SheetRoot open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent aria-describedby={undefined}>
         <form
-          className="px-5 pt-4"
-          style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+          className={sheetBody}
+          style={sheetBottom}
           action={async (fd) => {
             setError(null);
             try {
@@ -129,31 +113,32 @@ export function FormSheet({ open, onClose, title, submitLabel, action, children,
               setError("Gagal menyimpan. Periksa koneksi, lalu coba lagi.");
             }
           }}>
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden />
-          <SheetHeader titleId={titleId} title={title} onClose={onClose} right={canSubmit ? <SubmitCircle label={submitLabel} /> : undefined} />
+          <Grabber />
+          <SheetHeader title={title} onClose={onClose} right={canSubmit ? <SubmitCircle label={submitLabel} /> : undefined} />
           <div className="flex flex-col gap-4">{children}</div>
           {error && <p role="alert" className="mt-4 note note-blush text-sm font-semibold">{error}</p>}
           {canSubmit && <SubmitWide label={submitLabel} />}
         </form>
-      )}
-    </dialog>
+      </SheetContent>
+    </SheetRoot>
   );
 }
 
 function SubmitWide({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="btn-primary mt-5 w-full">
+    <Button type="submit" disabled={pending} className="mt-5 w-full">
       {pending ? "Menyimpan…" : label}
-    </button>
+    </Button>
   );
 }
 
 export type SelectOption = { value: string; label: string; hint?: string };
 
-// Outlined dropdown replacing native <select>. Listbox pattern: arrows, Home/End, Enter/Space, Escape, type-ahead.
+// Pill dropdown on shadcn Select (Radix: arrows, Home/End, type-ahead, Escape). The value travels in
+// a plain input under `name`, so it works in server-action forms and with autoSubmit.
 // `required`: starts with nothing chosen and blocks the form's submit until an option is picked.
-export function SelectPill({ name, options, defaultValue, onChange, autoSubmit, ariaLabel, icon: Glyph, className = "", tone = "border border-line bg-paper", disabled, required, requiredMessage = "Pilih salah satu" }: {
+export function SelectPill({ name, options, defaultValue, onChange, autoSubmit, ariaLabel, icon: Glyph, className = "", tone, disabled, required, requiredMessage = "Pilih salah satu" }: {
   name?: string;
   options: SelectOption[];
   defaultValue?: string;
@@ -169,117 +154,58 @@ export function SelectPill({ name, options, defaultValue, onChange, autoSubmit, 
 }) {
   const [value, setValue] = useState(defaultValue ?? (required ? "" : options[0]?.value ?? ""));
   const [invalid, setInvalid] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const id = useId();
   const { pending } = useFormStatus();
   const selected = options.find((o) => o.value === value);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (!rootRef.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (open) listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [open, active]);
-
-  const openList = () => {
-    setActive(Math.max(0, options.findIndex((o) => o.value === value)));
-    setOpen(true);
-  };
-
-  const choose = (i: number) => {
-    const v = options[i]?.value;
-    setOpen(false);
-    buttonRef.current?.focus();
-    if (v === undefined || v === value) return;
+  const choose = (v: string) => {
+    if (v === value) return;
     setValue(v);
     setInvalid(false);
+    // Set the input now so an autoSubmit sends the new value, not the one from the last render.
     if (inputRef.current) inputRef.current.value = v;
     onChange?.(v);
     if (autoSubmit) inputRef.current?.form?.requestSubmit();
   };
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!open) {
-      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
-        e.preventDefault();
-        openList();
-      }
-      return;
-    }
-    const last = options.length - 1;
-    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(last, a + 1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
-    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
-    else if (e.key === "End") { e.preventDefault(); setActive(last); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); }
-    else if (e.key === "Tab") setOpen(false);
-    else if (e.key.length === 1) {
-      const i = options.findIndex((o, idx) => idx > active && o.label.toLowerCase().startsWith(e.key.toLowerCase()));
-      const j = i >= 0 ? i : options.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
-      if (j >= 0) setActive(j);
-    }
-  };
-
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
-      {name && !required && <input ref={inputRef} type="hidden" name={name} defaultValue={value} />}
+    <div className={cn("relative", className)}>
+      {name && !required && <input ref={inputRef} type="hidden" name={name} value={value} onChange={() => {}} />}
       {/* Hidden inputs can't be `required`, so a required pill carries a visually hidden text input instead. */}
       {name && required && (
-        <input ref={inputRef} name={name} defaultValue={value} required tabIndex={-1} aria-hidden
+        <input ref={inputRef} name={name} value={value} onChange={() => {}} required tabIndex={-1} aria-hidden
           className="pointer-events-none absolute inset-0 opacity-0"
-          onInvalid={(e) => { e.preventDefault(); setInvalid(true); buttonRef.current?.focus(); }} />
+          onInvalid={(e) => { e.preventDefault(); setInvalid(true); triggerRef.current?.focus(); }} />
       )}
-      <button ref={buttonRef} type="button" role="combobox" disabled={disabled || pending}
-        aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`} aria-label={`${ariaLabel}: ${selected?.label ?? "belum dipilih"}`}
-        aria-activedescendant={open ? `${id}-opt-${active}` : undefined}
-        aria-invalid={invalid || undefined} aria-describedby={invalid ? `${id}-err` : undefined}
-        onClick={() => (open ? setOpen(false) : openList())} onKeyDown={onKeyDown}
-        className={`flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-full px-4 text-left text-sm font-medium disabled:opacity-60 ${tone} ${invalid ? "ring-2 ring-blush-deep" : ""}`}>
-        {Glyph && <Glyph width={24} className="shrink-0" />}
-        <span className={`min-w-0 flex-1 truncate ${selected ? "" : "font-normal text-ink-soft"}`}>{selected?.label ?? "Pilih…"}</span>
-        <IconChevronDown width={16} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={ariaLabel}
-          className="absolute z-50 mt-1.5 max-h-64 w-full overflow-y-auto rounded-[16px] border border-line bg-paper py-1.5 shadow-float">
-          {options.map((o, i) => (
-            <li key={o.value} id={`${id}-opt-${i}`} data-index={i} role="option" aria-selected={o.value === value}
-              onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}
-              className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 text-sm whitespace-nowrap ${
-                i === active ? "bg-cream" : ""
-              } ${o.value === value ? "font-semibold" : ""}`}>
-              <span className="min-w-0 truncate">{o.label}{o.hint && <span className="ml-2 text-xs text-ink-soft">{o.hint}</span>}</span>
-              {o.value === value && <IconCheck width={16} />}
-            </li>
+      <Select value={value || undefined} onValueChange={choose} disabled={disabled || pending}>
+        <SelectTrigger ref={triggerRef} aria-label={`${ariaLabel}: ${selected?.label ?? "belum dipilih"}`}
+          aria-invalid={invalid || undefined} aria-describedby={invalid ? `${id}-err` : undefined} className={tone}>
+          {Glyph && <Glyph width={24} />}
+          <SelectValue placeholder="Pilih…" />
+        </SelectTrigger>
+        <SelectContent aria-label={ariaLabel}>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}{o.hint && <span className="ml-2 text-xs font-normal text-ink-soft">{o.hint}</span>}
+            </SelectItem>
           ))}
-        </ul>
-      )}
+        </SelectContent>
+      </Select>
       {invalid && <p id={`${id}-err`} className="mt-1.5 text-xs font-semibold text-blush-deep">{requiredMessage}</p>}
     </div>
   );
 }
 
-// Navy track when on, grey when off, white knob. Submits its form; flips optimistically while saving.
+// shadcn Switch that submits its form; flips optimistically while saving.
 export function SwitchSubmit({ checked, label }: { checked: boolean; label: string }) {
   const { pending } = useFormStatus();
   const on = pending ? !checked : checked;
   return (
-    <button type="submit" role="switch" aria-checked={on} aria-label={label} disabled={pending}
-      className="grid min-h-11 min-w-11 shrink-0 cursor-pointer place-items-center">
-      <span className={`relative block h-7 w-12 rounded-full transition-colors ${on ? "bg-navy" : "bg-track"}`}>
-        <span className={`absolute top-[3px] left-[3px] h-[22px] w-[22px] rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
-      </span>
-    </button>
+    <span className="grid min-h-11 min-w-11 shrink-0 place-items-center">
+      <Switch type="submit" checked={on} aria-label={label} disabled={pending} />
+    </span>
   );
 }
 
@@ -303,15 +229,13 @@ export function DuePills({ name, label, defaultValue = "" }: { name: string; lab
       <span className="label">{label}</span>
       <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={`Pilihan cepat ${label.toLowerCase()}`}>
         {picks.map((p) => (
-          <button key={p.label} type="button" aria-pressed={value === p.value} onClick={() => setValue(value === p.value ? "" : p.value)}
-            className={`min-h-11 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors ${
-              value === p.value ? "bg-navy text-white" : "bg-card text-ink hover:bg-cream"
-            }`}>
+          <Button key={p.label} type="button" size="sm" variant={value === p.value ? "default" : "soft"} aria-pressed={value === p.value}
+            className="min-h-11 font-medium md:min-h-11" onClick={() => setValue(value === p.value ? "" : p.value)}>
             {p.label}
-          </button>
+          </Button>
         ))}
       </div>
-      <input type="date" name={name} value={value} onChange={(e) => setValue(e.target.value)} aria-label={`Tanggal ${label.toLowerCase()}`} className="field num" />
+      <Input type="date" name={name} value={value} onChange={(e) => setValue(e.target.value)} aria-label={`Tanggal ${label.toLowerCase()}`} className="num" />
     </div>
   );
 }
@@ -319,7 +243,7 @@ export function DuePills({ name, label, defaultValue = "" }: { name: string; lab
 export function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
   return (
     <div>
-      <label className="label" htmlFor={htmlFor}>{label}</label>
+      <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>
   );

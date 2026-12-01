@@ -8,6 +8,8 @@ import { Field, FormSheet, SelectPill, Sheet } from "./kit-client";
 import { AmountInput } from "./forms";
 import { ReminderFields } from "./reminder-form";
 import { ExpenseCategoryField } from "./expense-category-field";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Input } from "@/components/shadcn/input";
 
 export type QuickAddData = {
   period: { id: string; label: string } | null;
@@ -29,7 +31,7 @@ export function useQuickAdd() {
 }
 
 // Page-level buttons that open the same forms as the + sheet.
-export function QuickAddButton({ kind, preset, className = "btn-primary", children }: {
+export function QuickAddButton({ kind, preset, className = buttonVariants(), children }: {
   kind: Exclude<Kind, "menu">;
   preset?: Preset;
   className?: string;
@@ -110,18 +112,18 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
                 options={data.vacantRooms.map((r) => ({ value: r.id, label: `Kamar ${r.number}` }))} />
             </div>
             <Field label="Nama" htmlFor="qa-tenant-name">
-              <input id="qa-tenant-name" name="tenantName" required autoComplete="off" className="field" />
+              <Input id="qa-tenant-name" name="tenantName" required autoComplete="off" />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="WhatsApp" htmlFor="qa-tenant-phone">
-                <input id="qa-tenant-phone" name="phone" type="tel" inputMode="tel" placeholder="08xx…" className="field num" />
+                <Input id="qa-tenant-phone" name="phone" type="tel" inputMode="tel" placeholder="08xx…" className="num" />
               </Field>
               <Field label="Tanggal tagih" htmlFor="qa-tenant-day">
-                <input id="qa-tenant-day" name="reminderDay" type="number" min={1} max={31} inputMode="numeric" placeholder="1–31" className="field num" />
+                <Input id="qa-tenant-day" name="reminderDay" type="number" min={1} max={31} inputMode="numeric" placeholder="1–31" className="num" />
               </Field>
             </div>
             <Field label="Tanggal masuk" htmlFor="qa-tenant-movein">
-              <input id="qa-tenant-movein" name="moveInDate" type="date" className="field num" />
+              <Input id="qa-tenant-movein" name="moveInDate" type="date" className="num" />
             </Field>
           </>
         )}
@@ -138,10 +140,10 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
             <p className="-mt-2 text-center text-xs text-ink-soft">Masuk ke buku kas {expensePeriodLabel}</p>
             <ExpenseCategoryField idPrefix="qa-exp" />
             <Field label="Keterangan" htmlFor="qa-exp-desc">
-              <input id="qa-exp-desc" name="description" placeholder="mis. Perbaikan pipa, Kamar 4" className="field" />
+              <Input id="qa-exp-desc" name="description" placeholder="mis. Perbaikan pipa, Kamar 4" />
             </Field>
             <Field label="Jumlah (Rp)" htmlFor="qa-exp-amount">
-              <AmountInput id="qa-exp-amount" name="amount" required pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" placeholder="350.000" className="field num" />
+              <AmountInput id="qa-exp-amount" name="amount" required pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" placeholder="350.000" className="num" />
             </Field>
           </>
         )}
@@ -167,7 +169,7 @@ function PaymentFields({ unpaid }: { unpaid: QuickAddData["unpaid"] }) {
       </div>
       <Field label="Jumlah diterima (Rp)" htmlFor="qa-pay-amount">
         <AmountInput key={current.incomeId} id="qa-pay-amount" name="amount" required
-          defaultValue={current.rent} className="field num" />
+          defaultValue={current.rent} className="num" />
       </Field>
       <p className="-mt-2 text-xs text-ink-soft">Kamar ditandai lunas untuk bulan ini.</p>
     </>
