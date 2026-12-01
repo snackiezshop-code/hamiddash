@@ -1,18 +1,18 @@
 "use client";
 
 import { useTransition } from "react";
-import { markRoomPaid, updateRoomIncome } from "@/app/actions";
+import { markRoomPaid, undoRentPayment } from "@/app/actions";
 import { IconCheck } from "./icons";
-import { toast } from "./toast";
+import { runUndo, toast } from "./toast";
 
 // Marks a room's rent paid for the month, then offers a WhatsApp thank-you to the tenant and
-// Batalkan, which puts it back to unpaid.
+// Batalkan, which puts it back to unpaid with whatever part payment had come in before.
 export function PaidButton({ incomeId, roomNumber, className = "" }: { incomeId: string; roomNumber: number; className?: string }) {
   const [pending, start] = useTransition();
   const pay = () => start(async () => {
     const fd = new FormData();
     fd.set("incomeId", incomeId);
-    const { thanksHref } = await markRoomPaid(fd);
+    const { thanksHref, prevAmount } = await markRoomPaid(fd);
     toast(`Kamar ${roomNumber} lunas`, [
       ...(thanksHref ? [{ label: "Terima kasih", href: thanksHref }] : []),
       {
@@ -20,8 +20,8 @@ export function PaidButton({ incomeId, roomNumber, className = "" }: { incomeId:
         onClick: () => {
           const undo = new FormData();
           undo.set("incomeId", incomeId);
-          undo.set("status", "TUNDA_BAYAR");
-          void updateRoomIncome(undo);
+          undo.set("amount", String(prevAmount));
+          runUndo(undoRentPayment(undo));
         },
       },
     ]);

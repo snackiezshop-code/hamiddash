@@ -7,7 +7,7 @@ import { errorDetails, reportClientIssue } from "@/lib/client-log";
 import { Sheet } from "./kit-client";
 import { AmountInput, SubmitButton } from "./forms";
 import { IconBanknote } from "./icons";
-import { toast } from "./toast";
+import { runUndo, toast } from "./toast";
 
 export type PartPayTarget = {
   incomeId: string;
@@ -44,7 +44,7 @@ export function PartPayButton({ target, className = "btn-secondary btn-sm", labe
                 ...(res.thanksHref ? [{ label: "Terima kasih", href: res.thanksHref }] : []),
                 {
                   label: "Batalkan",
-                  onClick: () => { const u = new FormData(); u.set("incomeId", t.incomeId); u.set("amount", String(res.prevAmount)); void undoRentPayment(u); },
+                  onClick: () => { const u = new FormData(); u.set("incomeId", t.incomeId); u.set("amount", String(res.prevAmount)); runUndo(undoRentPayment(u)); },
                 },
               ]);
             } catch (err) {

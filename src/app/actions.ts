@@ -1,11 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { SESSION_COOKIE, SESSION_DAYS, createToken, timingSafeEqual } from "@/lib/session";
+import { SESSION_COOKIE, SESSION_DAYS, createToken, secretEquals } from "@/lib/session";
 import { createPeriod, isLatestPeriod, recarryBalances } from "@/lib/cashbook";
 import { sendPushToAll } from "@/lib/push";
 import { dueReminders } from "@/lib/reminders";
@@ -18,7 +18,13 @@ import type { ExpenseCategory, Repeat, RoomStatus } from "@/generated/prisma/enu
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const optStr = (f: FormData, k: string) => str(f, k) || null;
-const optDate = (f: FormData, k: string) => (str(f, k) ? new Date(str(f, k)) : null);
+// A date input gives "YYYY-MM-DD" (read as UTC midnight, the app's date convention); anything else counts as empty.
+const optDate = (f: FormData, k: string) => {
+  const v = str(f, k);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
 const optAccount = (f: FormData) => str(f, "accountNumber").replace(/\s/g, "") || null;
 const optAmount = (f: FormData) => parseAmount(f.get("monthlyAmount")) || null;
 const optReminderDay = (f: FormData, k: string) => {
@@ -37,10 +43,36 @@ function refresh() {
 
 // ---------- Auth ----------
 
+const LOGIN_MAX_FAILURES = 5;
+const LOGIN_LOCK_MINUTES = 15;
+
+async function clientIp() {
+  const h = await headers();
+  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+}
+
 export async function login(_prev: string | null, form: FormData) {
   const expected = process.env.ADMIN_PASSWORD;
   if (!expected) return "ADMIN_PASSWORD belum diisi di .env";
-  if (!timingSafeEqual(str(form, "password"), expected)) return "Kata sandi salah";
+  // After 5 wrong passwords in a row from one address, that address waits 15 minutes.
+  const key = await clientIp();
+  const attempt = await db.loginAttempt.findUnique({ where: { key } });
+  if (attempt?.lockedUntil && attempt.lockedUntil > new Date()) {
+    const minutes = Math.ceil((attempt.lockedUntil.getTime() - Date.now()) / 60_000);
+    return `Terlalu banyak percobaan. Coba lagi dalam ${minutes} menit.`;
+  }
+  // The password is compared exactly as typed (no trimming).
+  if (!(await secretEquals(String(form.get("password") ?? ""), expected))) {
+    const failures = (attempt?.lockedUntil ? 0 : attempt?.failures ?? 0) + 1;
+    const locked = failures >= LOGIN_MAX_FAILURES;
+    const data = { failures: locked ? 0 : failures, lockedUntil: locked ? new Date(Date.now() + LOGIN_LOCK_MINUTES * 60_000) : null };
+    await db.loginAttempt.upsert({ where: { key }, create: { key, ...data }, update: data });
+    await new Promise((r) => setTimeout(r, 800)); // slows down guessing
+    return locked
+      ? `Kata sandi salah ${LOGIN_MAX_FAILURES} kali. Coba lagi dalam ${LOGIN_LOCK_MINUTES} menit.`
+      : `Kata sandi salah. Sisa ${LOGIN_MAX_FAILURES - failures} percobaan.`;
+  }
+  await db.loginAttempt.deleteMany({ where: { key } });
   (await cookies()).set(SESSION_COOKIE, await createToken(), {
     httpOnly: true,
     sameSite: "lax",
@@ -61,12 +93,16 @@ export async function logout() {
 export async function updateRoom(form: FormData) {
   await requireAdmin();
   const roomId = str(form, "roomId");
-  const status = asStatus(str(form, "status"));
+  const picked = asStatus(str(form, "status"));
   const monthlyRent = parseAmount(form.get("monthlyRent"));
   const annualRent = parseAmount(form.get("annualRent")) || null;
   const tenantName = str(form, "tenantName");
 
-  const before = await db.room.findUniqueOrThrow({ where: { id: roomId } });
+  const before = await db.room.findUniqueOrThrow({ where: { id: roomId }, include: { tenant: true } });
+  // The status the form was opened with. When it wasn't touched, the room keeps the status it has
+  // now: a form left open across the 1st must not carry last month's Lunas into the new month.
+  const shown = str(form, "statusShown");
+  const status = shown && picked === shown ? before.status : picked;
   await db.room.update({ where: { id: roomId }, data: { status, monthlyRent, annualRent } });
 
   if (tenantName) {
@@ -78,9 +114,13 @@ export async function updateRoom(form: FormData) {
       leaseEndDate: optDate(form, "leaseEndDate"),
       notes: optStr(form, "notes"),
     };
-    await db.tenant.upsert({ where: { roomId }, create: { roomId, ...data }, update: data });
-  } else {
+    // A new tenant without a move-in date is taken to start today, so the previous tenant's unpaid
+    // months aren't chased from them.
+    await db.tenant.upsert({ where: { roomId }, create: { roomId, ...data, moveInDate: data.moveInDate ?? todayJakarta() }, update: data });
+    if (!before.tenant) await closeRoomPromises(roomId);
+  } else if (before.tenant) {
     await db.tenant.deleteMany({ where: { roomId } });
+    await closeRoomPromises(roomId);
   }
 
   await syncLatestIncome(roomId, status, monthlyRent, before.monthlyRent);
@@ -104,9 +144,11 @@ export async function addTenant(form: FormData) {
       name,
       phone: optStr(form, "phone"),
       reminderDay: optReminderDay(form, "reminderDay"),
-      moveInDate: optDate(form, "moveInDate"),
+      // Without a date the tenant starts today, so earlier unpaid months (a previous tenant's) aren't chased from them.
+      moveInDate: optDate(form, "moveInDate") ?? todayJakarta(),
     },
   });
+  await closeRoomPromises(roomId);
   if (room.status === "KOSONG") {
     await db.room.update({ where: { id: roomId }, data: { status: "TUNDA_BAYAR" } });
     await syncLatestIncome(roomId, "TUNDA_BAYAR", room.monthlyRent);
@@ -117,10 +159,19 @@ export async function addTenant(form: FormData) {
 export async function checkoutTenant(form: FormData) {
   await requireAdmin();
   const room = await db.room.findUniqueOrThrow({ where: { id: str(form, "roomId") } });
-  await db.tenant.deleteMany({ where: { roomId: room.id } });
-  await db.room.update({ where: { id: room.id }, data: { status: "KOSONG" } });
+  await db.$transaction([
+    db.tenant.deleteMany({ where: { roomId: room.id } }),
+    db.room.update({ where: { id: room.id }, data: { status: "KOSONG" } }),
+  ]);
+  await closeRoomPromises(room.id);
   await syncLatestIncome(room.id, "KOSONG", room.monthlyRent);
   refresh();
+}
+
+// A payment promise belongs to the tenant who made it: when they leave (or someone new moves in),
+// open ones are removed so the next tenant isn't sent "your promise to pay…".
+async function closeRoomPromises(roomId: string) {
+  await db.reminder.deleteMany({ where: { tag: PROMISE_TAG, roomId, isDone: false } });
 }
 
 // Keeps the newest cash book's row in step with the room. A paid month whose amount was the old rent
@@ -156,8 +207,13 @@ export async function startPeriod(form: FormData) {
   await requireAdmin();
   const year = Number(str(form, "year"));
   const month = Number(str(form, "month"));
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12 || year < 2000) redirect("/kas");
   // Cash books can't be started ahead of time: there's no undo for creating a period.
   if (isFuturePeriod(year, month)) redirect("/kas");
+  // Nor before the newest one: a month slotted in before the first cash book would open at Rp0 and
+  // throw every later balance off. Missing months after it are filled in automatically anyway.
+  const latest = await db.cashPeriod.findFirst({ orderBy: [{ year: "desc" }, { month: "desc" }], select: { year: true, month: true } });
+  if (latest && year * 12 + month <= latest.year * 12 + latest.month) redirect(`/kas/${periodSlug(year, month)}`);
   const existing = await db.cashPeriod.findUnique({ where: { year_month: { year, month } } });
   if (!existing) {
     await createPeriod(year, month);
@@ -177,27 +233,37 @@ export async function updateRoomIncome(form: FormData) {
   const typed = form.has("amount") ? parseAmount(form.get("amount")) : income.amount;
   const amount = status !== income.status ? incomeAmountFor(status, typed, income.room.monthlyRent) : typed;
 
-  await db.roomIncome.update({ where: { id: income.id }, data: { status, amount } });
-  if (await isLatestPeriod(income.periodId)) {
-    await db.room.update({ where: { id: income.roomId }, data: { status } });
-  }
-  // A payment promise ends when the room is paid. Setting it back to unpaid right after (the
-  // toast's Batalkan) reopens the promise that payment just closed.
-  if (status === "LUNAS" || status === "TAHUNAN") {
-    await db.reminder.updateMany({ where: { tag: PROMISE_TAG, roomId: income.roomId, isDone: false }, data: { isDone: true, doneAt: new Date() } });
-  } else if (status === "TUNDA_BAYAR" && income.status !== "TUNDA_BAYAR") {
-    await db.reminder.updateMany({
-      where: { tag: PROMISE_TAG, roomId: income.roomId, isDone: true, doneAt: { gte: new Date(Date.now() - 15 * 60 * 1000) } },
-      data: { isDone: false, doneAt: null },
-    });
-  }
+  const latest = await isLatestPeriod(income.periodId);
+  // A payment promise is about the room's newest unpaid month, so paying an older month leaves it open.
+  const newestUnpaid = await db.roomIncome.findFirst({
+    where: { roomId: income.roomId, status: "TUNDA_BAYAR" },
+    orderBy: [{ period: { year: "desc" } }, { period: { month: "desc" } }],
+    select: { period: { select: { year: true, month: true } } },
+  });
+  const ym = (p: { year: number; month: number }) => p.year * 12 + p.month;
+  const coversPromise = !newestUnpaid || ym(income.period) >= ym(newestUnpaid.period);
+
+  await db.$transaction(async (tx) => {
+    await tx.roomIncome.update({ where: { id: income.id }, data: { status, amount } });
+    if (latest) await tx.room.update({ where: { id: income.roomId }, data: { status } });
+    // A payment promise ends when the room is paid. Setting it back to unpaid right after (the
+    // toast's Batalkan) reopens the promise that payment just closed.
+    if ((status === "LUNAS" || status === "TAHUNAN") && coversPromise) {
+      await tx.reminder.updateMany({ where: { tag: PROMISE_TAG, roomId: income.roomId, isDone: false }, data: { isDone: true, doneAt: new Date() } });
+    } else if (status === "TUNDA_BAYAR" && income.status !== "TUNDA_BAYAR") {
+      await tx.reminder.updateMany({
+        where: { tag: PROMISE_TAG, roomId: income.roomId, isDone: true, doneAt: { gte: new Date(Date.now() - 15 * 60 * 1000) } },
+        data: { isDone: false, doneAt: null },
+      });
+    }
+  });
   await recarryBalances(income.period.year, income.period.month);
   refresh();
 }
 
 // Returns the pre-filled WhatsApp thank-you for the tenant (null without a usable number).
 // A part-paid month becomes the full rent.
-export async function markRoomPaid(form: FormData): Promise<{ thanksHref: string | null }> {
+export async function markRoomPaid(form: FormData): Promise<{ thanksHref: string | null; prevAmount: number }> {
   await requireAdmin();
   const before = await db.roomIncome.findUniqueOrThrow({ where: { id: str(form, "incomeId") }, include: { room: true } });
   form.set("status", "LUNAS");
@@ -207,10 +273,12 @@ export async function markRoomPaid(form: FormData): Promise<{ thanksHref: string
     where: { id: str(form, "incomeId") },
     include: { room: { include: { tenant: true } }, period: true },
   });
+  // What had come in before (a part payment), so Batalkan puts it back instead of zeroing it.
+  const prevAmount = before.status === "TUNDA_BAYAR" ? before.amount : 0;
   const tenant = income?.room.tenant;
-  if (!income || !tenant) return { thanksHref: null };
+  if (!income || !tenant) return { thanksHref: null, prevAmount };
   const text = thanksText({ name: tenant.name, roomNumber: income.room.number, year: income.period.year, month: income.period.month, amount: income.amount });
-  return { thanksHref: waLink(tenant.phone, text) };
+  return { thanksHref: waLink(tenant.phone, text), prevAmount };
 }
 
 // Part of a month's rent received ("bayar sebagian"). The room stays Belum bayar and reminders ask
@@ -392,7 +460,14 @@ export async function updateExpense(form: FormData) {
 
 export async function deleteExpense(form: FormData) {
   await requireAdmin();
-  const row = await db.expense.delete({ where: { id: str(form, "id") }, include: { period: true } });
+  const row = await db.$transaction(async (tx) => {
+    const row = await tx.expense.delete({ where: { id: str(form, "id") }, include: { period: true } });
+    // An expense that came from ticking a transfer: the transfer goes back to not sent with it.
+    if (row.transferCheckId) {
+      await tx.transferCheck.update({ where: { id: row.transferCheckId }, data: { isSent: false, sentAt: null } });
+    }
+    return row;
+  });
   await recarryBalances(row.period.year, row.period.month);
   refresh();
 }
@@ -405,7 +480,14 @@ export async function toggleTransfer(form: FormData) {
     where: { id: str(form, "id") },
     include: { recipient: true, period: true, expense: true },
   });
-  const sending = !check.isSent;
+  // The form says which state it wants ("1" sent / "0" not sent), so a stale switch or a late
+  // Batalkan can't flip it the wrong way. Without it, it flips.
+  const want = str(form, "sent");
+  const sending = want === "1" ? true : want === "0" ? false : !check.isSent;
+  if (sending === check.isSent) {
+    refresh();
+    return;
+  }
   const amount = check.amount ?? check.recipient.monthlyAmount ?? 0;
   await db.$transaction(async (tx) => {
     await tx.transferCheck.update({
@@ -508,30 +590,52 @@ export async function updateReminder(form: FormData) {
 // a one-off one is ticked off.
 export async function completeReminder(_prev: string | null | undefined, form: FormData) {
   await requireAdmin();
-  const r = await db.reminder.findUniqueOrThrow({ where: { id: str(form, "id") } });
+  const r = await db.reminder.findUnique({ where: { id: str(form, "id") } });
+  if (!r) return "Pengingat itu sudah dihapus.";
+  // The form carries the due date it showed. If the reminder has moved on since (marked on another
+  // device, or a double tap), this tap is for a cycle that's already paid: record nothing.
+  const shownDue = str(form, "dueDate");
+  if (r.isDone || (shownDue && shownDue !== (r.dueDate?.toISOString() ?? ""))) {
+    refresh();
+    return "Pengingat ini sudah ditandai sebelumnya.";
+  }
   const paid = r.amount ?? (parseAmount(form.get("amount")) || null);
-  if (paid) {
-    const today = todayJakarta();
-    const year = today.getUTCFullYear();
-    const month = today.getUTCMonth() + 1;
-    const period = await db.cashPeriod.findUnique({ where: { year_month: { year, month } } });
-    if (!period) return `Mulai buku kas ${periodLabel(year, month)} dulu.`;
-    const description = reminderEntryDescription(r);
-    if (r.tag === INCOME_TAG) {
-      await db.additionalIncome.create({ data: { periodId: period.id, description, amount: paid } });
+  const today = todayJakarta();
+  const year = today.getUTCFullYear();
+  const month = today.getUTCMonth() + 1;
+  const period = paid ? await db.cashPeriod.findUnique({ where: { year_month: { year, month } } }) : null;
+  if (paid && !period) return `Mulai buku kas ${periodLabel(year, month)} dulu.`;
+
+  const done = await db.$transaction(async (tx) => {
+    // Claim the reminder first: only one of two simultaneous taps gets past this.
+    const repeating = r.repeat !== "NONE" && r.dueDate;
+    const claimed = await tx.reminder.updateMany({
+      where: { id: r.id, isDone: false, dueDate: r.dueDate },
+      data: repeating ? { dueDate: nextDueDate(r.dueDate!, r.repeat), doneAt: new Date() } : { isDone: true, doneAt: new Date() },
+    });
+    if (claimed.count === 0) return false;
+    if (paid && period) {
+      const description = reminderEntryDescription(r);
+      if (r.tag === INCOME_TAG) {
+        const row = await tx.additionalIncome.create({ data: { periodId: period.id, description, amount: paid } });
+        await tx.reminder.update({ where: { id: r.id }, data: { lastIncomeId: row.id, lastExpenseId: null } });
+      } else {
+        const category = r.category ?? "LAINNYA";
+        const row = await tx.expense.create({
+          data: { periodId: period.id, category, categoryLabel: category === "LAINNYA" ? r.title : null, amount: paid, description },
+        });
+        await tx.reminder.update({ where: { id: r.id }, data: { lastExpenseId: row.id, lastIncomeId: null } });
+      }
     } else {
-      const category = r.category ?? "LAINNYA";
-      await db.expense.create({
-        data: { periodId: period.id, category, categoryLabel: category === "LAINNYA" ? r.title : null, amount: paid, description },
-      });
+      await tx.reminder.update({ where: { id: r.id }, data: { lastExpenseId: null, lastIncomeId: null } });
     }
-    await recarryBalances(year, month);
+    return true;
+  });
+  if (!done) {
+    refresh();
+    return "Pengingat ini sudah ditandai sebelumnya.";
   }
-  if (r.repeat !== "NONE" && r.dueDate) {
-    await db.reminder.update({ where: { id: r.id }, data: { dueDate: nextDueDate(r.dueDate, r.repeat), doneAt: new Date() } });
-  } else {
-    await db.reminder.update({ where: { id: r.id }, data: { isDone: true, doneAt: new Date() } });
-  }
+  if (paid) await recarryBalances(year, month);
   refresh();
 }
 
@@ -544,7 +648,25 @@ function reminderEntryDescription(r: { title: string; dueDate: Date | null }) {
 // marking it again later doesn't count the money twice.
 export async function reopenReminder(form: FormData) {
   await requireAdmin();
-  const r = await db.reminder.findUniqueOrThrow({ where: { id: str(form, "id") } });
+  const r = await db.reminder.findUnique({ where: { id: str(form, "id") } });
+  if (!r) return;
+  if (r.lastExpenseId || r.lastIncomeId) {
+    // The exact row its Dibayar/Diterima recorded (it may already have been deleted by hand).
+    const [expense, income] = await Promise.all([
+      r.lastExpenseId ? db.expense.findUnique({ where: { id: r.lastExpenseId }, include: { period: true } }) : null,
+      r.lastIncomeId ? db.additionalIncome.findUnique({ where: { id: r.lastIncomeId }, include: { period: true } }) : null,
+    ]);
+    await db.$transaction([
+      ...(expense ? [db.expense.delete({ where: { id: expense.id } })] : []),
+      ...(income ? [db.additionalIncome.delete({ where: { id: income.id } })] : []),
+      db.reminder.update({ where: { id: r.id }, data: { isDone: false, doneAt: null, lastExpenseId: null, lastIncomeId: null } }),
+    ]);
+    const p = expense?.period ?? income?.period;
+    if (p) await recarryBalances(p.year, p.month);
+    refresh();
+    return;
+  }
+  // Reminders marked before the row was remembered: find it by its description and time.
   if (r.doneAt) {
     const near = { gte: new Date(r.doneAt.getTime() - 60_000), lte: new Date(r.doneAt.getTime() + 60_000) };
     const description = reminderEntryDescription(r);

@@ -37,6 +37,8 @@ export default async function RoomDetailPage({ params }: PageProps<"/kamar/[numb
       <div className="flex flex-col gap-4">
         <form action={updateRoom} className="card flex flex-col gap-6">
           <input type="hidden" name="roomId" value={room.id} />
+          {/* The status this form opened with: left as is, saving keeps whatever the room's status is by then. */}
+          <input type="hidden" name="statusShown" value={room.status} />
           <div>
             <h2 className="eyebrow mb-3 border-b-[1.5px] border-ink pb-2">Kamar</h2>
             <div className="grid gap-3 sm:grid-cols-2">

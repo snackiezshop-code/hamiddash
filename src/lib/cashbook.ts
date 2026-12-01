@@ -38,9 +38,9 @@ export async function getPeriod(year: number, month: number) {
   return db.cashPeriod.findUnique({ where: { year_month: { year, month } }, include: periodInclude });
 }
 
-export async function getLatestPeriod() {
-  return db.cashPeriod.findFirst({ orderBy: [{ year: "desc" }, { month: "desc" }], include: periodInclude });
-}
+// Cached per request: the home page and the notification bell both read it.
+export const getLatestPeriod = cache(async () =>
+  db.cashPeriod.findFirst({ orderBy: [{ year: "desc" }, { month: "desc" }], include: periodInclude }));
 
 export async function closingBalanceOf(year: number, month: number) {
   const p = await db.cashPeriod.findUnique({
@@ -52,17 +52,29 @@ export async function closingBalanceOf(year: number, month: number) {
 
 // Saldo Kas Awal is stored per period but must always equal the previous period's Saldo Kas Akhir.
 // Re-sync every later period whenever an earlier one changes.
+// Reads every month from the changed one onward in a single query, works the balances out in memory,
+// then writes only the openings that are off, all in one transaction (so a failure halfway can't
+// leave some months carried and others not).
 export async function recarryBalances(fromYear: number, fromMonth: number) {
-  const later = await db.cashPeriod.findMany({
-    where: { OR: [{ year: { gt: fromYear } }, { year: fromYear, month: { gt: fromMonth } }] },
+  const amount = { select: { amount: true } } as const;
+  const periods = await db.cashPeriod.findMany({
+    where: { OR: [{ year: { gt: fromYear } }, { year: fromYear, month: { gte: fromMonth } }] },
     orderBy: [{ year: "asc" }, { month: "asc" }],
-    select: { id: true, year: true, month: true },
+    select: { id: true, year: true, month: true, openingBalance: true, roomIncomes: amount, additionalIncomes: amount, expenses: amount },
   });
-  for (const p of later) {
-    const prev = shiftMonth(p.year, p.month, -1);
-    const closing = await closingBalanceOf(prev.year, prev.month);
-    if (closing !== null) await db.cashPeriod.update({ where: { id: p.id }, data: { openingBalance: closing } });
+  const updates = [];
+  let prev: { year: number; month: number; closing: number } | null = null;
+  for (const p of periods) {
+    let opening = p.openingBalance;
+    const before = shiftMonth(p.year, p.month, -1);
+    // A gap in the cash book (the month before doesn't exist) leaves the stored opening as it is.
+    if (prev && prev.year === before.year && prev.month === before.month && opening !== prev.closing) {
+      opening = prev.closing;
+      updates.push(db.cashPeriod.update({ where: { id: p.id }, data: { openingBalance: opening } }));
+    }
+    prev = { year: p.year, month: p.month, closing: summarize({ ...p, openingBalance: opening }).closingBalance };
   }
+  if (updates.length) await db.$transaction(updates);
 }
 
 export async function createPeriod(year: number, month: number) {

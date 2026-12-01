@@ -15,6 +15,11 @@ export function toast(message: string, action?: ToastAction | ToastAction[]) {
   window.dispatchEvent(new CustomEvent<ToastData>(EVENT, { detail: { id: nextId++, message, actions } }));
 }
 
+// Runs a Batalkan in the background and says so if it didn't go through (instead of failing silently).
+export function runUndo(work: Promise<unknown>) {
+  work.catch(() => toast("Gagal membatalkan. Periksa koneksi, lalu coba lagi."));
+}
+
 const actionClass = "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-[2px] px-3 text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[#F7DED3] underline-offset-4 hover:underline";
 
 export function Toaster() {

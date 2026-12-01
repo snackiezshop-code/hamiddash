@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./db";
 import { PROMISE_TAG } from "./reminder-items";
 import { promiseReminderText, todayJakarta, waLink } from "./format";
@@ -18,7 +19,13 @@ export type OpenPromise = {
 };
 
 // Open payment promises keyed by room id (at most one per room: saving a new one moves the date).
-export async function openPromises(today: Date = todayJakarta()): Promise<Map<string, OpenPromise>> {
+// Cached per request (keyed by the day): the layout, the bell and the page all ask for the same promises.
+export function openPromises(today: Date = todayJakarta()): Promise<Map<string, OpenPromise>> {
+  return openPromisesOn(today.getTime());
+}
+
+const openPromisesOn = cache(async (day: number): Promise<Map<string, OpenPromise>> => {
+  const today = new Date(day);
   const rows = await db.reminder.findMany({
     where: { tag: PROMISE_TAG, isDone: false, roomId: { not: null }, dueDate: { not: null } },
     select: { id: true, roomId: true, dueDate: true },
@@ -55,4 +62,4 @@ export async function openPromises(today: Date = todayJakarta()): Promise<Map<st
       text, waHref: text ? waLink(room!.tenant!.phone, text) : null,
     }];
   }));
-}
+});

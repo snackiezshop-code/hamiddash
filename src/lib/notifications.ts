@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./db";
 import { getLatestPeriod } from "./cashbook";
 import { formatDate, periodLabel, periodSlug, properName, reminderText, rupiah, todayJakarta, waLink } from "./format";
@@ -10,7 +11,13 @@ import type { Notification } from "@/components/notification-bell";
 
 // Everything the bell lists, in order of urgency: a month to start, your own reminders due, rent
 // that is late or due today, unpaid rooms, leases ending, and transfers not yet sent.
-export async function getNotifications(now: Date = todayJakarta()): Promise<Notification[]> {
+// Cached per request (keyed by the day).
+export function getNotifications(now: Date = todayJakarta()): Promise<Notification[]> {
+  return notificationsOn(now.getTime());
+}
+
+const notificationsOn = cache(async (day: number): Promise<Notification[]> => {
+  const now = new Date(day);
   const soon = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   const [latest, endingLeases, rent, items, promises] = await Promise.all([
     getLatestPeriod(),
@@ -104,4 +111,4 @@ export async function getNotifications(now: Date = todayJakarta()): Promise<Noti
       href: `/kas/${slug}?tab=transfers`,
     }] : []),
   ];
-}
+});

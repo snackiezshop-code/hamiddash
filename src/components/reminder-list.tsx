@@ -114,12 +114,19 @@ function CompleteForm({ item, label, buttonClass }: { item: ReminderItem; label:
   return (
     <form action={action} className="flex shrink-0 flex-col items-end gap-1">
       <input type="hidden" name="id" value={item.id} />
+      <DueStamp item={item} />
       <SubmitButton className={buttonClass} pendingText="Menyimpan…" aria-label={`Tandai "${item.title}" ${label.toLowerCase()}`}>
         <IconCheck width={16} /> {label}
       </SubmitButton>
       {error && <p role="alert" className="max-w-44 text-right text-xs font-semibold text-blush-deep">{error}</p>}
     </form>
   );
+}
+
+// The due date this screen shows: the server records nothing if the reminder has already moved past it
+// (marked on another device, or tapped twice).
+function DueStamp({ item }: { item: ReminderItem }) {
+  return <input type="hidden" name="dueDate" value={item.dueDate ? new Date(item.dueDate).toISOString() : ""} />;
 }
 
 function PaySheet({ item, open, onClose }: { item: ReminderItem; open: boolean; onClose: () => void }) {
@@ -139,6 +146,7 @@ function PaySheet({ item, open, onClose }: { item: ReminderItem; open: boolean; 
           }
         }}>
         <input type="hidden" name="id" value={item.id} />
+        <DueStamp item={item} />
         <Field label="Jumlah dibayar (Rp)" htmlFor={`pay-${item.id}`}>
           <AmountInput id={`pay-${item.id}`} name="amount" required pattern="[0-9.,\s]*[1-9][0-9.,\s]*"
             title="Isi jumlah lebih dari 0" placeholder="385.000" className="field num" />

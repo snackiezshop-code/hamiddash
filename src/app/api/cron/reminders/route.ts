@@ -3,12 +3,13 @@ import { dueLabel } from "@/lib/reminder-items";
 import { properName, rupiah } from "@/lib/format";
 import { sendPushToAll } from "@/lib/push";
 import { ensureCurrentPeriod } from "@/lib/cashbook";
+import { secretEquals } from "@/lib/session";
 
 // Vercel Cron (vercel.json) calls this daily at 09:00 WIB with `Authorization: Bearer $CRON_SECRET`.
 // Nothing goes to tenants: it pushes one alert to the admin's devices listing whose rent is due and which of your own reminders (bills, repairs) are due.
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secret || !(await secretEquals(request.headers.get("authorization") ?? "", `Bearer ${secret}`))) {
     return new Response(null, { status: 401 });
   }
   // On the 1st this opens the new month's cash book, so rent shows as unpaid even if nobody opened the app.

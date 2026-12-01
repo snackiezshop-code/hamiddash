@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./db";
 import { annualText, daysBetween, dueDateOf, reminderText, shiftMonth, todayJakarta, waLink } from "./format";
 import { annualStates } from "./annual";
@@ -45,7 +46,13 @@ export function isOverdueAlertDay(daysLate: number) {
 // Every tenant with a reminder day who still owes rent for a month whose due date is at most
 // 3 days away or already past. "Still owes": the month's cash-book row is Unpaid; if that cash
 // book hasn't been started yet, every monthly payer owes (room status Paid/Unpaid).
-export async function dueReminders(today: Date = todayJakarta()): Promise<DueReminder[]> {
+// Cached per request (keyed by the day): the layout, the bell and the page all ask for the same list.
+export function dueReminders(today: Date = todayJakarta()): Promise<DueReminder[]> {
+  return dueRemindersOn(today.getTime());
+}
+
+const dueRemindersOn = cache(async (day: number): Promise<DueReminder[]> => {
+  const today = new Date(day);
   const curYear = today.getUTCFullYear();
   const curMonth = today.getUTCMonth() + 1;
   const months = Array.from({ length: OVERDUE_LOOKBACK_MONTHS + 2 }, (_, i) =>
@@ -118,7 +125,7 @@ export async function dueReminders(today: Date = todayJakarta()): Promise<DueRem
   }
   // Most overdue first, then due today, then upcoming.
   return out.sort((a, b) => a.daysUntilDue - b.daysUntilDue || a.roomNumber - b.roomNumber);
-}
+});
 
 // ---------- Your own reminders (bills, repairs, admin) ----------
 
@@ -133,7 +140,12 @@ export type DueItem = {
 
 // Open reminders due within 3 days (or their own alert lead time, if longer) or already late,
 // most overdue first. Undated ones never alert.
-export async function dueItems(today: Date = todayJakarta()): Promise<DueItem[]> {
+export function dueItems(today: Date = todayJakarta()): Promise<DueItem[]> {
+  return dueItemsOn(today.getTime());
+}
+
+const dueItemsOn = cache(async (day: number): Promise<DueItem[]> => {
+  const today = new Date(day);
   const rows = await db.reminder.findMany({ where: { isDone: false, dueDate: { not: null } }, orderBy: { dueDate: "asc" } });
   return rows
     // A payment promise only comes up on its date (and after, while unpaid), never ahead of it.
@@ -145,4 +157,4 @@ export async function dueItems(today: Date = todayJakarta()): Promise<DueItem[]>
         alertToday: (r.tag !== PROMISE_TAG && days === r.remindBefore) || days === 0 || isOverdueAlertDay(-days),
       };
     });
-}
+});

@@ -184,6 +184,17 @@ model Reminder {
   category     ExpenseCategory? // cash book category for the expense a bill records
   isDone       Boolean          @default(false) // one-off reminders only
   doneAt       DateTime?
+  // The cash-book row the last Dibayar/Diterima recorded, so Batalkan removes exactly that row.
+  lastExpenseId String?
+  lastIncomeId  String?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
+}
+
+// Failed logins per client IP: after 5 wrong passwords in a row that IP waits 15 minutes.
+model LoginAttempt {
+  key         String    @id // client IP
+  failures    Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
 }

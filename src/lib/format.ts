@@ -341,7 +341,11 @@ export function annualText(a: {
   ].join("\n");
 }
 
+// Amounts are stored as 32-bit integers; anything above Rp1 miliar is a typo, so it's capped there
+// instead of failing the save with a database error.
+export const MAX_AMOUNT = 1_000_000_000;
+
 export function parseAmount(v: FormDataEntryValue | null) {
   const n = Number(String(v ?? "").replace(/[^\d-]/g, ""));
-  return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+  return Number.isFinite(n) ? Math.min(MAX_AMOUNT, Math.max(0, Math.round(n))) : 0;
 }

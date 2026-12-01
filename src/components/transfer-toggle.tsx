@@ -5,7 +5,7 @@ import { toggleTransfer } from "@/app/actions";
 import { rupiah } from "@/lib/format";
 import { SubmitButton } from "./forms";
 import { SwitchSubmit } from "./kit-client";
-import { toast } from "./toast";
+import { runUndo, toast } from "./toast";
 
 // Ticking a transfer records its expense on the server; the toast confirms the amount and offers
 // Batalkan (unticking removes the expense again).
@@ -27,7 +27,8 @@ export function TransferToggle({ id, sent, amount, name, variant, className = ""
         onClick: () => {
           const undo = new FormData();
           undo.set("id", id);
-          void toggleTransfer(undo);
+          undo.set("sent", "0");
+          runUndo(toggleTransfer(undo));
         },
       });
     } else if (amount) {
@@ -38,6 +39,8 @@ export function TransferToggle({ id, sent, amount, name, variant, className = ""
   return (
     <form action={run} className="relative">
       <input type="hidden" name="id" value={id} />
+      {/* The state this tap asks for, so a screen that's out of date can't flip it the wrong way. */}
+      <input type="hidden" name="sent" value={sent ? "0" : "1"} />
       {variant === "switch"
         ? <SwitchSubmit checked={sent} label={`Transfer ke ${name} terkirim`} />
         : <SubmitButton className={className} aria-pressed={sent}>{children}</SubmitButton>}

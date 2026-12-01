@@ -7,7 +7,7 @@ import { errorDetails, reportClientIssue } from "@/lib/client-log";
 import { Sheet } from "./kit-client";
 import { AmountInput, SubmitButton } from "./forms";
 import { IconBanknote } from "./icons";
-import { toast } from "./toast";
+import { runUndo, toast } from "./toast";
 
 export type AnnualTarget = {
   roomId: string;
@@ -43,7 +43,7 @@ export function AnnualPayButton({ target, className = "btn-primary btn-sm", labe
               const amount = Number(fd.get("amount"));
               toast(`${rupiah(amount)} sewa tahunan Kamar ${t.roomNumber} dicatat`, [
                 ...(res.thanksHref ? [{ label: "Terima kasih", href: res.thanksHref }] : []),
-                { label: "Batalkan", onClick: () => { const u = new FormData(); u.set("id", res.id); void undoAnnualPayment(u); } },
+                { label: "Batalkan", onClick: () => { const u = new FormData(); u.set("id", res.id); runUndo(undoAnnualPayment(u)); } },
               ]);
             } catch (err) {
               reportClientIssue("form-save-failed", { form: "Annual payment", ...errorDetails(err) });

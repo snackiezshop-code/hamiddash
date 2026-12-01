@@ -47,18 +47,31 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
   // A month that hasn't come yet can't be opened (or started) unless it somehow already exists.
   if (!period && isFuturePeriod(year, month)) redirect("/kas");
   const nextOpen = !isFuturePeriod(next.year, next.month) || allPeriods.some((p) => p.year === next.year && p.month === next.month);
+  // Months before the first cash book have nothing to show, so the back arrow stops at the first one.
+  const ymOf = (p: { year: number; month: number }) => p.year * 12 + p.month;
+  const prevOpen = allPeriods.some((p) => ymOf(p) <= ymOf(prev));
+  // Only a month after the newest cash book can be started (or the very first one, on an empty database).
+  // Starting one before the first cash book would open it at Rp0 and throw every later balance off.
+  const canStart = allPeriods.length ? ymOf({ year, month }) > ymOf(allPeriods[0]) : !isFuturePeriod(year, month);
+  const firstLabel = allPeriods.length ? periodLabel(allPeriods[allPeriods.length - 1].year, allPeriods[allPeriods.length - 1].month) : null;
 
   const monthOptions = allPeriods.map((p) => ({ value: periodSlug(p.year, p.month), label: periodLabel(p.year, p.month) }));
   if (!monthOptions.some((o) => o.value === slug)) {
-    monthOptions.unshift({ value: slug, label: `${label} (belum dimulai)` });
+    monthOptions.unshift({ value: slug, label: `${label} (${canStart ? "belum dimulai" : "tidak ada"})` });
   }
 
   const step = "press grid h-12 w-12 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-card shadow-[2px_2px_0_var(--color-ink)] hover:bg-cream";
   const nav = (
     <div className="mb-4 flex items-center gap-2">
-      <Link href={`/kas/${periodSlug(prev.year, prev.month)}?tab=${tab}`} className={step} aria-label="Bulan sebelumnya">
-        <IconChevronLeft width={18} />
-      </Link>
+      {prevOpen ? (
+        <Link href={`/kas/${periodSlug(prev.year, prev.month)}?tab=${tab}`} className={step} aria-label="Bulan sebelumnya">
+          <IconChevronLeft width={18} />
+        </Link>
+      ) : (
+        <span className={`${step} cursor-not-allowed opacity-40`} aria-disabled="true" title="Belum ada buku kas sebelum bulan ini">
+          <IconChevronLeft width={18} />
+        </span>
+      )}
       <MonthSelect options={monthOptions} value={slug} hrefTemplate={`/kas/:month?tab=${tab}`} />
       {nextOpen ? (
         <Link href={`/kas/${periodSlug(next.year, next.month)}?tab=${tab}`} className={step} aria-label="Bulan berikutnya">
@@ -71,6 +84,21 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
       )}
     </div>
   );
+
+  if (!period && !canStart) {
+    return (
+      <>
+        <PageHeader eyebrow={label} title="Buku kas" />
+        {nav}
+        <div className="card">
+          <p className="eyebrow text-ink-soft">Tidak ada catatan</p>
+          <p className="mt-2 text-sm">
+            Pencatatan di HamidKost dimulai {firstLabel ? `dari ${firstLabel}` : "bulan ini"}, jadi buku kas {label} tidak ada.
+          </p>
+        </div>
+      </>
+    );
+  }
 
   if (!period) {
     return (

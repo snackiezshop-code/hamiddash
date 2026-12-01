@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./db";
 import { MONTHS_SHORT, daysBetween, todayJakarta } from "./format";
 
@@ -55,7 +56,13 @@ export function annualStateOf(room: RoomInput, paidForTerm: (termEnd: Date) => n
 }
 
 // Every yearly room with a price and a term end, keyed by room id.
-export async function annualStates(today: Date = todayJakarta()): Promise<Map<string, AnnualState>> {
+// Cached per request (keyed by the day): the layout, the bell and the page all ask for the same states.
+export function annualStates(today: Date = todayJakarta()): Promise<Map<string, AnnualState>> {
+  return annualStatesOn(today.getTime());
+}
+
+const annualStatesOn = cache(async (day: number): Promise<Map<string, AnnualState>> => {
+  const today = new Date(day);
   const [rooms, incomes] = await Promise.all([
     db.room.findMany({ where: { status: "TAHUNAN" }, include: { tenant: true } }),
     db.additionalIncome.findMany({ where: { annualRoomId: { not: null } }, select: { annualRoomId: true, annualTermEnd: true, amount: true } }),
@@ -69,4 +76,4 @@ export async function annualStates(today: Date = todayJakarta()): Promise<Map<st
     if (st) out.set(room.id, st);
   }
   return out;
-}
+});
