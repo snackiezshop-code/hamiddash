@@ -51,11 +51,11 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
         aria-label={count ? `Notifikasi (${count})` : "Notifikasi"}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="press relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[4px] border-[1.5px] border-ink bg-card shadow-[2px_2px_0_var(--color-ink)] hover:bg-cream"
+        className="press relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-night-raised text-white hover:bg-night-hover"
       >
         <IconBell width={20} height={20} />
         {count > 0 && (
-          <span className="num absolute -top-2 -right-2 grid h-[18px] min-w-[18px] place-items-center rounded-[3px] border border-ink bg-orange px-1 text-[11px] font-semibold text-white">
+          <span className="num absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full border-2 border-night bg-orange px-1 text-[11px] font-semibold text-white">
             {count > 9 ? "9+" : count}
           </span>
         )}
@@ -63,8 +63,8 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
 
       {open && (
         <div role="dialog" aria-label="Notifikasi"
-          className="absolute right-0 z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-card shadow-[5px_5px_0_var(--color-ink)]">
-          <div className="flex items-center justify-between border-b-[1.5px] border-ink px-4 py-3">
+          className="absolute right-0 z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[20px] border border-line bg-paper text-ink shadow-float">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <span className="eyebrow">Notifikasi</span>
             {count > 0 && <span className="eyebrow num text-ink-soft">{String(count).padStart(2, "0")}</span>}
           </div>
@@ -75,7 +75,7 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
               {notifications.map((n) => (
                 <li key={n.id}>
                   <NotificationLink n={n} onClick={() => setOpen(false)}>
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 ${DOT[n.tone]}`} aria-hidden />
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[n.tone]}`} aria-hidden />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium">{n.title}</span>
                       <span className="block text-xs text-ink-soft">{n.detail}</span>

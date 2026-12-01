@@ -51,7 +51,7 @@ export function AnnualPayButton({ target, className = "btn-primary btn-sm", labe
             }
           }}>
           <input type="hidden" name="roomId" value={t.roomId} />
-          <dl className="divide-y divide-line border-y-[1.5px] border-ink text-sm">
+          <dl className="divide-y divide-line border-y border-line text-sm">
             {[
               ["Penghuni", `${t.tenantName} · Kamar ${t.roomNumber}`],
               [t.partial ? "Periode" : "Perpanjangan", t.termLabel],

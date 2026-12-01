@@ -17,7 +17,7 @@ export const PASTEL_BG: Record<Pastel, string> = {
 // Line icon in a small outlined square tinted by category. Icons stay ink so they read on every tint.
 export function IconBadge({ icon: Glyph, tone, size = 40 }: { icon: AppIcon; tone: Pastel; size?: number }) {
   return (
-    <span className={`grid shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink text-ink ${PASTEL_BG[tone]}`}
+    <span className={`grid shrink-0 place-items-center rounded-full text-ink ${PASTEL_BG[tone]}`}
       style={{ width: size, height: size }} aria-hidden>
       <Glyph width={Math.round(size * 0.5)} />
     </span>
@@ -31,7 +31,7 @@ export function initials(name: string | null | undefined) {
 
 export function Avatar({ name, tone, size = 40, className = "" }: { name: string; tone: Pastel; size?: number; className?: string }) {
   return (
-    <span className={`grid shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink font-semibold text-ink ${PASTEL_BG[tone]} ${className}`}
+    <span className={`grid shrink-0 place-items-center rounded-full font-semibold text-ink ${PASTEL_BG[tone]} ${className}`}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.34) }} aria-hidden>
       {initials(name)}
     </span>
@@ -68,7 +68,7 @@ export function ListRow({ leading, title, subtitle, trailing, wrapTitle = false 
 }
 
 export function CountPill({ n }: { n: number }) {
-  return <span className="num grid h-6 min-w-6 place-items-center rounded-[3px] bg-navy px-1.5 text-xs font-semibold text-white">{n}</span>;
+  return <span className="num grid h-6 min-w-6 place-items-center rounded-full bg-navy px-2 text-xs font-semibold text-white">{n}</span>;
 }
 
 export function Chevron() {
@@ -109,17 +109,17 @@ export const EXPENSE_META: Record<ExpenseCategory, CategoryMeta> = {
 };
 
 // Rent collected this month: one segment per room that owes rent (empty and broken rooms don't
-// count; yearly payers count as paid), inside an outlined bar. Paid segments are navy, like a paid
+// count; yearly payers count as paid), inside a white pill track. Paid segments are navy, like a paid
 // room tile (orange is kept for what is due now), and fill in room order on load.
 export function RentProgress({ rooms }: { rooms: { id: string; number: number; paid: boolean }[] }) {
   const paid = rooms.filter((r) => r.paid).length;
   return (
     <div role="progressbar" aria-valuemin={0} aria-valuemax={rooms.length} aria-valuenow={paid}
       aria-label={`Sewa masuk: ${paid} dari ${rooms.length} kamar`}
-      className="flex h-3.5 gap-[2px] border-[1.5px] border-ink p-[2px]">
+      className="flex h-3.5 gap-[3px] rounded-full bg-paper p-[3px]">
       {rooms.map((r, i) => (
         <span key={r.id} title={`Kamar ${r.number} · ${r.paid ? "lunas" : "belum bayar"}`}
-          className={`min-w-0 flex-1 ${r.paid ? "seg-fill bg-navy" : ""}`}
+          className={`min-w-0 flex-1 rounded-full ${r.paid ? "seg-fill bg-navy" : ""}`}
           style={{ animationDelay: `${i * 40}ms` }} />
       ))}
     </div>

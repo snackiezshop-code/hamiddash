@@ -110,7 +110,7 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
 
   return (
     <div className="flex flex-wrap items-start gap-3">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink ${state === "on" ? "bg-navy text-white" : "bg-card text-ink"}`}>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${state === "on" ? "bg-navy text-white" : "bg-paper text-ink"}`}>
         <IconBell width={20} height={20} />
       </span>
       <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)]">

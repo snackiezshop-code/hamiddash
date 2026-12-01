@@ -92,8 +92,8 @@ export function RoomRows({ rooms }: { rooms: DrawerRoom[] }) {
             <button type="button" onClick={() => openRoom(r.number)} className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left hover:bg-cream"
               aria-label={`Kamar ${r.number}${r.tenant ? `, ${r.tenant.name}` : ", tanpa penghuni"}, ${STATUS_LABEL[r.status]}. Buka kamar`}>
               <span aria-hidden
-                className={`num grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink text-base font-medium ${
-                  paid ? "bg-navy text-white" : r.status === "TUNDA_BAYAR" ? (r.due ? "bg-orange text-white" : "bg-blush text-blush-deep") : "bg-card"}`}
+                className={`num grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-base font-medium ${
+                  paid ? "bg-navy text-white" : r.status === "TUNDA_BAYAR" ? (r.due ? "bg-orange text-white" : "bg-blush text-blush-deep") : "bg-paper"}`}
                 style={r.status === "RUSAK" ? { background: "repeating-linear-gradient(135deg, var(--color-card) 0 4px, var(--color-ink) 4px 5.5px)" } : undefined}>
                 <span className={r.status === "RUSAK" ? "bg-card px-0.5" : ""}>{r.number}</span>
               </span>
@@ -134,7 +134,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
 
   const editLink = room && (
     <Link href={`/kamar/${room.number}`} aria-label={`Edit kamar ${room.number}`}
-      className="press grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-navy text-white shadow-[2px_2px_0_var(--color-ink)] hover:bg-navy-hover">
+      className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-navy text-white hover:bg-navy-hover">
       <IconEdit width={20} />
     </Link>
   );
@@ -151,7 +151,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
             </div>
           </div>
 
-          <dl className="grid grid-cols-3 gap-3 border-y-[1.5px] border-ink py-3">
+          <dl className="grid grid-cols-3 gap-3 border-y border-line py-3">
             <DataPoint label="Sewa / bulan"><span className="num">{room.monthlyRent > 0 ? rupiah(room.monthlyRent) : "Tahunan"}</span></DataPoint>
             <DataPoint label="Status">{STATUS_LABEL[room.status]}</DataPoint>
             {t ? (
@@ -224,7 +224,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
                   <WaButton phone={t.phone} label={`Chat ${t.name}`} />
                 </div>
               )}
-              {t.notes && <p className="rounded-[4px] border-[1.5px] border-dashed border-ink/40 px-4 py-3 text-sm break-words whitespace-pre-line">{t.notes}</p>}
+              {t.notes && <p className="rounded-[16px] border border-line px-4 py-3 text-sm break-words whitespace-pre-line">{t.notes}</p>}
             </>
           ) : (
             <button type="button" className="btn-primary" onClick={() => { onClose(); open("tenant", { roomId: room.id }); }}>
@@ -237,7 +237,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
             {room.history.length === 0 ? (
               <p className="py-3 text-sm text-ink-soft">Belum ada pembayaran tercatat.</p>
             ) : (
-              <ul className="divide-y divide-line border-t-[1.5px] border-ink">
+              <ul className="divide-y divide-line border-t border-line">
                 {room.history.map((h) => (
                   <li key={h.id} className="flex min-h-12 items-center justify-between gap-3">
                     <span className="text-sm">{periodLabel(h.year, h.month)}</span>
@@ -252,7 +252,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
           </section>
 
           {t && (
-            <form action={checkoutTenant} className="flex items-center justify-between gap-3 border-t-[1.5px] border-ink pt-4">
+            <form action={checkoutTenant} className="flex items-center justify-between gap-3 border-t border-line pt-4">
               <input type="hidden" name="roomId" value={room.id} />
               <span className="text-sm">
                 <span className="block font-medium">Keluarkan {t.name}</span>

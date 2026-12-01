@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6F3EC",
+  themeColor: "#000000",
   // Lets env(safe-area-inset-*) report the notch/home-indicator insets; gutters use them (safe-gutter).
   viewportFit: "cover",
 };

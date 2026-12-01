@@ -1,7 +1,8 @@
 // The HK mark (logo/HK-logo.svg): the letters on a card with a hard shadow, orange block top right.
 // Drawn from the theme tokens so it follows any palette change.
-// `tile` draws only what sits on the card (letters and block), cropped to the card, for a parent that
-// is itself the card: the header button, so the logo matches the bell and menu buttons beside it.
+// `tile` draws only the letters and the block, centred with a margin, for a parent that is the shape
+// itself: the white circle in the header and on Login, matching the round bell and menu buttons.
+// `full` is the original card artwork, kept for reference; the UI uses `tile`.
 export function HkMark({ className = "h-10 w-10", variant = "full" }: { className?: string; variant?: "full" | "tile" }) {
   const face = (
     <>

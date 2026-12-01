@@ -1,171 +1,179 @@
-# Design: HamidKost — Panel
+# Design: HamidKost — Malam (Revolut-style)
 
 The locked design system for the HamidKost dashboard (Kost Mujair 12). Every agent that builds or edits UI here reads this first, Hallmark included: this file overrides any theme or default. Change it on purpose; the file is the rule.
 
-Source of truth for values: `src/app/globals.css` (`@theme` tokens and `@utility` classes). If this file and `globals.css` disagree, `globals.css` wins and this file gets fixed.
+Source of truth for values: `src/app/globals.css` (`@theme` tokens, `@utility` classes and the unlayered night-band rules). If this file and `globals.css` disagree, `globals.css` wins and this file gets fixed.
+
+**History.** On 2026-12-01 the Admin chose option C, "Revolut penuh", taken from `design-md/revolut/DESIGN.md` in VoltAgent/awesome-design-md. It replaced Panel, the cream desk of outlined cards with hard shadows. Panel's Money pattern, "orange means now" rule, timeline and callouts carried over, restyled for this system.
 
 ## Overview
 
-**Panel**: a cream desk with outlined cards on it. Each card has a 1.5px ink border and a hard 4px offset shadow, so it reads as a solid object you can press. Navy carries the one number or action that matters on a screen. Orange marks what needs doing *now*. Everything else is ink on cream.
+Two modes, as in Revolut's marketing canvas:
+
+- **The night band.** Every screen opens with a true-black band, joined to the black sticky header. It holds the page title and, on Ringkasan, the numbers that matter. It ends on one white pill.
+- **The white catalogue.** Everything below the band sits on white: lists, forms and soft grey cards.
+
+There are no shadows and no borders on cards. Depth comes from surface shifts: black, then raised black, then white, then soft grey. Every button, tab and badge is a pill. Cards have 20px corners. Display type is large and tight.
 
 - **Who it's for:** one person, the Admin (never "Max"), running a boarding house from a phone. Most use is on an iPhone in Safari or the home-screen PWA.
 - **What it does:** collect rent, track reminders and promises to pay, keep the monthly cash book, send WhatsApp messages.
-- **Mood:** practical, sturdy, like a paper ledger with stamped labels. Calm, not playful.
-- **Language:** every bit of UI text is in Indonesian. Tenant names display through `properName()`. Money is rupiah with tabular figures.
+- **Mood:** confident fintech. Calm black and white, with one saturated stamp per screen.
+- **Language:** every bit of UI text is in Indonesian, in sentence case. Tenant names display through `properName()`. Money is rupiah with tabular figures.
 
 ## Colors
 
 All text pairings are WCAG AA or better. Do not add colours; reuse a role.
 
-**Palette A "krem terang" (2026-12):** the Admin asked for a lighter look and chose this over a brighter blue (B) and an all-bright set (C). Only `paper` and `card` changed. Navy and orange stay as they were. The theme colour, the manifest and the app icon use the new `paper`. The monthly PDF (`src/lib/report-pdf.tsx`) keeps its own print colours.
-
-### Surface
+### Night (the band)
 | Token | Hex | Role |
 | --- | --- | --- |
-| `paper` | `#F6F3EC` | page background (the desk); palette A, 2026-12, was `#ECE7DD` |
-| `card` | `#FFFFFF` | card surface, fields, secondary buttons; was `#FAF8F3` |
-| `cream` | `#F1EDE5` | subtle fill inside a card: inputs at rest, hover rows |
-| `cream-2` | `#E6E0D5` | pressed fill, empty bar segments |
-| `line` | `#CBC5BA` | hairline dividers inside cards (never text) |
+| `night` | `#000000` | header and every page's band. True black, by Revolut's rule (Hallmark's "pure black" reflex is overruled on purpose) |
+| `night-raised` | `#16181A` | cards on the band (`night-card`), the bell button, the PDF button (white text 17.8:1) |
+| `night-hover` | `#23262A` | hover on raised cards |
+| `white/72` | white at 72% | secondary text on the band |
+| `orange-night` | `#FF8A65` | orange as text on the band (9.1:1) |
 
-### Text
+### Catalogue (white area)
 | Token | Hex | Role |
 | --- | --- | --- |
-| `ink` | `#14171C` | text, borders, shadows |
-| `ink-soft` | `#55524B` | secondary text (7.8:1 on card, 7.0:1 on paper) |
+| `paper` | `#FFFFFF` | page canvas, inputs, sheets |
+| `card` | `#F4F4F4` | soft cards, the page-tab rail |
+| `cream` | `#EBEBEE` | hover fill on a card, tab rail inside a card, skeletons |
+| `line` / `cream-2` | `#E2E2E7` | hairline dividers, input borders, ring of the secondary pill |
+| `faint` | `#C9C9CD` | pressed white pill |
+| `ink` | `#191C1F` | text (17:1 on paper) |
+| `ink-soft` | `#505A63` | secondary text (7.0:1 on paper, 6.4:1 on card) |
 
-### Brand & Accent
+### Accents
 | Token | Hex | Role |
 | --- | --- | --- |
-| `navy` | `#1C2A3A` | primary: the one action or figure per screen (white text 14:1) |
-| `navy-hover` | `#263850` | hover on navy |
-| `orange` | `#D9390F` | action-now fill and focus ring (white text 4.6:1) |
-| `orange-text` | `#B8300C` | orange as small text (6.1:1 on card, 5.5:1 on paper) |
+| `navy` | `#000000` | the name the code uses for the solid primary fill. In this system it is black: black pills, paid tiles and rent-bar segments (white text 21:1) |
+| `cobalt` | `#494FDF` | **the one brand stamp per screen** (white text 6.1:1). On Ringkasan it is the "Tagih sekarang" card. Never a second cobalt element in view |
+| `orange` | `#D9390F` | **due now**: rent due today or late, and the button that deals with it (the WhatsApp send). White text 4.6:1 |
+| `orange-text` | `#B8300C` | orange as small text on white (6.1:1) |
 
-**Orange means "now" (Mercury pattern, 2026-12).** A solid orange fill is only for something due today or late, or the button that deals with it (WhatsApp send, Tagih sekarang). Rent owed but not yet due is `blush`. Paid is `navy`, including the segments of the rent bar. In room tiles: navy = lunas, orange = jatuh tempo (the same rooms as Tagih sekarang, from `dueReminders`), blush = belum bayar, card = kosong, hatched = rusak, striped = tahunan.
+**Orange means "now".** A solid orange fill is only for rent due today or late (the same rooms as Tagih sekarang, from `dueReminders`), or for the WhatsApp button that chases it. Owed but not yet due is `blush`. Paid is black. Room tiles: black = lunas, orange = jatuh tempo, blush = belum bayar, white or grey = kosong, hatched = rusak, striped = tahunan.
 
-### Status tints
-Chips and badges. Text on a tint always uses its `-deep` partner.
+### Status tints (badges, callouts)
+Text on a tint always uses its `-deep` partner.
 | Tint | Bg | Text | Means |
 | --- | --- | --- | --- |
-| mint | `#DDE4EC` | `#1C2A3A` | paid / lunas |
-| blush | `#F7DED3` | `#A32C0B` | unpaid, late |
-| butter | `#F2E5C2` | `#5E480E` | today, due soon |
-| peri | `#E4E1DA` | `#3D3A35` | vacant, annual |
+| mint | `#E6F4EA` | `#1E6B34` | paid / lunas (5.8:1) |
+| blush | `#FBE4DC` | `#A32C0B` | unpaid, late, errors (5.9:1) |
+| butter | `#FBF0CF` | `#6B5210` | today, due soon, heads-up (6.5:1) |
+| peri | `#EEEEF1` | `#3A3D40` | vacant, annual (9.4:1) |
 
-Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto orange/navy/cream. Do not use them in new code.
+Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto orange, black and soft grey. Do not use them in new code.
 
 ## Typography
 
-### Font Family
-**Space Grotesk only** (`--font-space`), for display, body and numbers. Its squared shapes match the outlined cards, and its tabular figures keep rupiah columns aligned. Do not add a second face.
+- **Space Grotesk only** (`--font-space`). Revolut's Aeonik Pro is not licensed here, so Space Grotesk is set tight on display sizes to match. Body has +0.01em tracking.
+- Scale: 13 / 16 / 17 / 20 / 24 / 28 / 32 / 40 px, plus display sizes on the band. **Body text is never below 16px.** 13px is for labels, badges and captions only.
+- **Sentence case everywhere.** No uppercase labels: `eyebrow` and `label` are 13px medium, sentence case, slightly tracked.
 
-### Scale
-13 / 16 / 17 / 20 / 24 / 28 / 32 / 40 px (`text-xs` … `text-4xl`). **Body text is never below 16px** (`text-sm` = 16px). The 13px and ~11px sizes are only for eyebrows, labels and pills.
-
-### Hierarchy
 | Role | Class | Notes |
 | --- | --- | --- |
-| Page title | `h-display text-[1.75rem] md:text-[2rem] leading-[1.1]` | medium weight, -0.02em tracking |
-| Stat value | `num text-[1.35rem] font-medium` | tabular figures |
+| Page title (band) | `h-display text-[2.25rem] leading-none md:text-[2.75rem]` | weight 500, -0.035em |
+| Ringkasan greeting | `h-display text-[2.5rem] leading-[0.95]` | |
+| Hero number | `num text-[4.75rem] leading-[0.85] tracking-[-0.05em]` | "12 kamar belum bayar" |
+| Section heading (white) | `text-lg font-medium tracking-[-0.02em]` | "Status kamar", "Berikutnya" |
+| Stat value | `num text-[1.5rem] font-medium tracking-[-0.03em]` | through `StatCard` / `<Money>` |
 | Body | `text-sm` (16px) | ink |
-| Secondary | `text-sm text-ink-soft` | |
-| Eyebrow / section title | `eyebrow` | 0.68rem, semibold, uppercase, 0.12em tracking |
-| Field label | `label` | like eyebrow, `ink-soft` |
-
-### Principles
-- Every money figure gets `.num` (tabular-nums).
-- **Eyebrows are intentional.** The small uppercase label above a title or section is a chosen part of Panel, used the way a ledger stamps its headings. Keep it for page headers (date/section), `Section` titles, stat labels and field labels. Don't put one above *every* heading for decoration. Audit tools that flag "eyebrow" or "tracked caps" as a reflex should treat this as an overruled gate, on the record.
+| Label / small heading | `eyebrow`, `label` | 13px, sentence case |
 
 ## Layout
 
-### Grid & Container
-- **One column on every screen size**, `max-w-[560px]`, centred. No sidebar, no multi-column desktop layout.
-- Gutters: `max(1rem, env(safe-area-inset-*))`, so it clears the notch with `viewport-fit=cover`.
-- **No fixed bottom bar** (it breaks in iOS Safari). Navigation is:
-  - Sticky top header: the HK mark (`HkMark`, links to Ringkasan), bell (notifications), navy **AD** button that opens the menu sheet (pages, Tambah actions, Keluar). A mark on AD shows what is due or late.
-  - Page-end tabs (`PageTabs`) in this order: **Ringkasan, Pengingat, Kamar, Buku kas**.
-
-### Spacing
-Tailwind's 4px scale. Card padding `p-4`. Page header bottom margin `mb-5`. Gap between stacked cards 12–16px. Tap targets are at least 44px tall (`min-h-11`).
+- **One column on every screen size**, `max-w-[560px]`, centred. No sidebar.
+- **Header:** sticky, black. On the left, the HK logo in a white 44px circle (links to Ringkasan). On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
+- **The band** (`band` utility) runs full-bleed from inside the column: `margin-inline: calc(50% - 50vw)` with matching padding. Each screen's first element is a band with `-mt-5`, so it joins the header. `PageHeader` renders it, with an optional `back` link row. Ringkasan draws its own.
+- **Page tabs** at the end of each page: a grey pill rail (`bg-card`). The current page is the black pill. Order: Ringkasan, Pengingat, Kamar, Buku kas. **No fixed bottom bar** (it breaks in iOS Safari).
+- Spacing on Tailwind's 4px scale. Card padding `p-4`. Tap targets are at least 44px. Buttons are 48px, inputs 56px.
 
 ## Elevation & Depth
 
-Flat colour, no blur, no gradients, no soft shadows. Depth is the **hard offset shadow** in ink:
-| Level | Shadow | Used on |
+| Level | Treatment | Use |
 | --- | --- | --- |
-| Card | `4px 4px 0 ink` | `card` |
-| Button | `3px 3px 0 ink` | `btn` |
-| Field focus | `3px 3px 0 ink` | `field:focus` |
-| Pressed | `1px 1px 0 ink` + translate 2–3px | `press`, `btn:active` |
+| 0 | `night` black | header, bands, Login, 404 |
+| 1 | `night-raised` on black | hero cards on the band |
+| 2 | `cobalt` on black | the single featured card |
+| 0 | `paper` white | catalogue canvas, sheets, inputs |
+| 1 | `card` grey on white | cards; inside a card, put white tiles and inputs (`bg-paper`) |
 
-Pressing sinks the object into its shadow (`press` utility). That is the main piece of motion feedback.
+**No drop shadows.** The one exception is `shadow-float`, used only on panels that float over content: the select dropdown and the notification list. Sheets use a dark backdrop (`backdrop:bg-night/60`) instead.
 
 ## Shapes
 
-- Radius: **4px** on cards, buttons and fields (`--radius-card`). **3px** on pills. Nothing round except avatars and icon badges.
-- Borders: **1.5px ink** on every card, button, field and pill. `line` hairlines only inside a card.
+| Radius | Use |
+| --- | --- |
+| full | buttons, tabs, badges, icon buttons, avatars, the logo, switches, checks, timeline nodes |
+| 24px | sheets (top corners on phones, all corners from `md`) |
+| 20px | cards (`card`, `night-card`), the toast, the notification panel |
+| 16px | callout-sized boxes (`Empty`, notes in sheets, dropdown list) |
+| 12px | inputs (`field`), room-number tiles, callouts (`note`), hover rows |
+
+No 1.5px ink borders. Borders, where needed, are 1px `line` hairlines (inputs, the secondary pill's ring, empty states).
 
 ## Components
 
-Use the existing ones before writing new markup.
-
 ### Utilities (`globals.css`)
-- `card`: outlined card with shadow.
-- `press`: add to anything tappable that looks like a card.
-- `btn-primary`: navy, **one per screen**, the action that moves things forward.
-- `btn-secondary`: card background, ink text.
-- `btn-sm`: compact size; still 44px tall on phones.
-- `pill`: outlined uppercase status tag that takes `currentColor` for its border. Pair it with a tint (`bg-mint text-mint-deep`, …).
-- `field` and `label`: inputs and their labels.
+- `band`: full-bleed night band. `night-card`: raised card on the band.
+- `card`: grey soft card, 20px, no border. `press`: scales to 98% when pressed.
+- `btn-primary`: **black pill** on white, one per screen. **On the band it turns into the white pill** (unlayered `:is(.band, .on-night) .btn-primary`), Revolut's main CTA.
+- `btn-secondary`: white pill with a hairline ring, which reads on white and on grey cards. On the band it is a raised-black pill.
+- `btn-sm`: compact pill, still 44px on phones.
+- `pill`: soft tinted badge in sentence case. Give it a tint (`bg-mint text-mint-deep`, …).
+- `field`: 56px input, 12px corners, hairline border that turns ink on focus. `label`: 13px ink-soft.
 - `eyebrow`, `h-display`, `num`.
-- `note` + one tone (`note-butter`, `note-blush`, `note-mint`, `note-peri`): a callout (PostHog pattern). It has a tint, a 4px rail in the `-deep` colour on the left and no rounding. Set the text size where you use it. Use it for heads-ups (butter) and every form error (blush, `role="alert"`).
-- `money` / `money-unit`: used by `<Money>`, not by hand.
+- `note` + tone (`note-butter`, `note-blush`, `note-mint`, `note-peri`): tinted callout, 12px corners. Used for heads-ups and every form error (`role="alert"`). Set the text size where it is used.
+- `money` / `money-unit`: used by `<Money>`.
+- `on-night`: put it on a whole screen that is black (Login, 404) so buttons and focus rings invert, as on the band.
 
-### Patterns borrowed from awesome-design-md (2026-12)
-Each pattern was restated in Panel tokens before use. Borrow the next one the same way: one pattern at a time, written here first.
-- **Money (Stripe):** headline rupiah figures use `<Money value short? signed?>`. The digits are tabular and tight, with "Rp" and "jt"/"rb" at 0.6em and 75% opacity. Screen readers get the plain string. Use it for stat values, Saldo akhir and the room sheet's Sisa bayar. Amounts inside a sentence or a row stay plain `rupiah()` with `.num`.
-- **Callout (PostHog):** the `note` utility above.
-- **Timeline (The Verge):** Ringkasan's "Berikutnya" list. The date sits on a left rail in eyebrow type, with a 10px square node on a dashed 1.5px ink line. Items on the same day show their date once. The node is orange when the item is due or late, otherwise card.
-- **One saturated action colour (Mercury):** see "Orange means now" under Colors.
+### Patterns
+- **Money:** headline rupiah figures use `<Money value short? signed?>`. The digits are tight and tabular, with "Rp" and "jt"/"rb" at 0.6em and 75% opacity. Screen readers get the plain string. Amounts inside a sentence or a row stay plain `rupiah()` with `.num`.
+- **Hero (Ringkasan):** on the band are the greeting, a raised card with the unpaid count, the cobalt "Tagih sekarang" card, a raised "Pengingat telat" card, then one white pill. The pill reads "Tagih n kamar sekarang", which jumps to the collect card, or "Buka buku kas".
+- **Timeline:** Ringkasan's "Berikutnya". The date sits on a left rail, with round nodes on a 2px `line` rail. Items on the same day show their date once. The node is orange when due or late, otherwise a white ring.
+- **Pill rails:** page tabs and `SegmentedLinks`. The selected item is the black pill.
 
 ### React (`src/components/`)
-- `ui.tsx`: `PageHeader` (eyebrow, title, subtitle, actions), `StatCard`, `Section` (card with an eyebrow title and an action), `StatusPill`, `WaButton`, `Empty`, `Money`.
-- `kit.tsx`: `ListRow`, `Avatar`, `IconBadge`, `CountPill`, `Chevron`, `RentProgress` (navy paid segments per room), `PASTEL_BG` / `STATUS_PASTEL`.
-- `nav.tsx`: `AppHeader`, `PageTabs`.
-- `toast.tsx`: `toast(message, action)` with **Batalkan** (undo) as functional feedback.
-- Sheets: native `<dialog class="sheet">`. They slide up on phones and pop in from `md` up.
-- `icons.tsx`: hand-drawn line icons on a 24px grid, stroked in `currentColor`. Add new icons in the same style there. No icon libraries, no emoji as icons.
+- `ui.tsx`: `PageHeader` (band, with `back`, eyebrow, title, subtitle, actions), `StatCard`, `Section`, `StatusPill`, `WaButton` (orange pill or circle), `Empty`, `Money`.
+- `kit.tsx`: `ListRow`, `Avatar`, `IconBadge` (round tinted), `CountPill`, `Chevron`, `RentProgress` (black segments on a white pill track).
+- `kit-client.tsx`: `Sheet`, `HeaderButton` (round), `SelectPill`, `Switch` (round knob), `SegmentedLinks` (pill rail).
+- `nav.tsx`: `AppHeader`, `PageTabs`. `toast.tsx`: black 20px toast with pill actions (**Batalkan**).
+- `icons.tsx`: hand-drawn line icons on a 24px grid, stroked in `currentColor`. No icon libraries, no emoji as icons.
 
 ### Logo
-"HK" on a cream card with a hard shadow and an orange block (source: `logo/HK-logo.svg`). In the UI it is `HkMark` (`src/components/logo.tsx`), drawn from the theme tokens. In the header it is `variant="tile"`, inside a 44px card with the same border, 2px shadow and `press` as the bell and AD buttons, so the three read as one set. The letters are centred with a margin so they carry about the same weight as the bell icon. On Login it is the full mark at 64px. The app icon is the same mark (`src/app/icon.svg`).
+The HK mark (source: `logo/HK-logo.svg`) is `HkMark` in `src/components/logo.tsx`. In the UI it is always `variant="tile"` (letters and the orange block only), inside a white circle: 44px in the header, 64px on Login. The app icon (`src/app/icon.svg`, PNGs from `src/lib/hk-mark.tsx`) is the same: a white circle on black.
+
+The monthly PDF (`src/lib/report-pdf.tsx`) keeps its own print styling and is not part of this system.
 
 ## Motion
 
-- Short and functional: 100ms press, 200ms sheet and toast, 260ms rent-bar fill.
-- Every animation is turned off under `prefers-reduced-motion`.
+- Short and functional: 100ms press (scale), 200ms sheet and toast, 260ms rent-bar fill.
+- Every animation is off under `prefers-reduced-motion`.
 - No count-up numbers, confetti, mascots or decorative motion.
 
 ## Accessibility
 
-- Focus: `:focus-visible` gives a 2px orange outline with 3px offset. Never remove it.
-- Contrast: AA for every text pairing (ratios listed under Colors). Small orange text uses `orange-text`, never `orange`.
+- Focus: `:focus-visible` gives a 2px cobalt outline with 3px offset, white on the band. Never remove it.
+- Contrast: AA for every text pairing (ratios listed under Colors). Small orange text uses `orange-text` on white and `orange-night` on black.
 - Tap targets ≥ 44px. Body text ≥ 16px (this also stops iOS zooming into inputs).
-- Light mode only (`color-scheme: light`). There is no dark theme.
+- Light catalogue with a black band; there is no separate dark theme.
 
 ## Do's and Don'ts
 
 ### Do
-- Build new UI from the tokens and utilities above.
-- Keep one navy primary action per screen. Orange only for what needs doing now.
-- Write all copy in Indonesian, short and plain. Call the user "Admin".
-- Put money in `.num` and format it as rupiah.
+- Open every screen with a band (use `PageHeader`). Keep the white area for lists and forms.
+- One black or white primary pill per screen, and at most one cobalt element in view.
+- Orange only for what is due now. Paid is black. Owed-not-due is blush.
+- Inside a grey card, use white (`bg-paper`) for tiles, inputs and secondary pills.
+- Write all copy in Indonesian, sentence case, short and plain. Call the user "Admin".
 - Ask before adding any decoration.
 
 ### Don't
-- Add colours, gradients, blur, soft shadows or rounded-2xl corners.
-- Add a second font, an icon library or emoji icons.
+- Add shadows, gradients, blur, borders on cards, or square corners on controls.
+- Use uppercase or tracked-caps labels.
+- Add a second brand colour, a second font, an icon library or emoji icons.
+- Put black text or a black pill on the band (use the white pill), or a dark card on a dark card beyond `night-raised`.
 - Add a fixed bottom bar, a sidebar or a multi-column desktop layout.
-- Bring back the dropped "delights": robot, coins, count-up numbers, new-month card.
-- Add a status filter on Kamar (removed at the Admin's request).
-- Copy another brand's look wholesale. Borrow one pattern at a time (for example from `awesome-design-md`) and restate it in these tokens here first.
+- Bring back the dropped "delights": robot, coins, count-up numbers, new-month card. No status filter on Kamar.
+- Copy another brand's look wholesale again without a decision like the 2026-12 one. Borrow one pattern at a time and write it here first.

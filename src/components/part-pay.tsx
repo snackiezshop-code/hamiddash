@@ -53,7 +53,7 @@ export function PartPayButton({ target, className = "btn-secondary btn-sm", labe
             }
           }}>
           <input type="hidden" name="incomeId" value={t.incomeId} />
-          <dl className="divide-y divide-line border-y-[1.5px] border-ink text-sm">
+          <dl className="divide-y divide-line border-y border-line text-sm">
             {[
               ["Penghuni", `${t.tenantName} · Kamar ${t.roomNumber}`],
               ["Periode", t.periodLabel],

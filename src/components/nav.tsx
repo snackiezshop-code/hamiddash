@@ -46,19 +46,20 @@ function useNavHighlight() {
 export function AppHeader({ notifications, ...nav }: NavProps & { notifications: Notification[] }) {
   const [menu, setMenu] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b-[1.5px] border-ink bg-paper" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    // The top of the night band: black, joined to each page's own band below it.
+    <header className="sticky top-0 z-40 bg-night text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="relative mx-auto flex h-16 max-w-[560px] items-center justify-between gap-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-        {/* Same 44px card, border and shadow as the bell and menu buttons on the right. */}
+        {/* Three 44px circles: the logo and the menu in white, the bell raised dark between them. */}
         <Link href="/" aria-label="HamidKost, ke Ringkasan"
-          className="press grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-card shadow-[2px_2px_0_var(--color-ink)] hover:bg-cream">
-          <HkMark variant="tile" className="h-full w-full" />
+          className="press grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white hover:bg-line">
+          <HkMark variant="tile" className="h-[82%] w-[82%]" />
         </Link>
         <div className="flex items-center gap-2.5">
           <NotificationBell notifications={notifications} />
           <button type="button" onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu} aria-label="Menu admin"
-            className="press relative grid h-11 w-11 cursor-pointer place-items-center rounded-[4px] border-[1.5px] border-ink bg-navy text-[0.8rem] font-semibold text-white shadow-[2px_2px_0_var(--color-ink)] hover:bg-navy-hover">
+            className="press relative grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white text-[0.8rem] font-semibold text-night hover:bg-line">
             <span aria-hidden>AD</span>
-            {nav.dueCount > 0 && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 border border-ink bg-orange" aria-hidden />}
+            {nav.dueCount > 0 && <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-night bg-orange" aria-hidden />}
           </button>
         </div>
       </div>
@@ -88,10 +89,10 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
             <li key={p.href}>
               <Link href={p.to} aria-current={isOn(p.href) ? "page" : undefined} onClick={(e) => { onTap(p.href)(e); onClose(); }}
                 className={`${row} ${isOn(p.href) ? "font-semibold" : ""}`}>
-                <span aria-hidden className={`h-2.5 w-2.5 shrink-0 border-[1.5px] border-ink ${isOn(p.href) ? "bg-orange" : ""}`} />
+                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${isOn(p.href) ? "bg-ink" : "bg-line"}`} />
                 <span className="flex-1">{p.label}</span>
                 {p.href === "/pengingat" && dueCount > 0 && (
-                  <span className="num rounded-[3px] bg-orange px-1.5 text-xs font-semibold text-white" aria-label={`${dueCount} jatuh tempo`}>{dueCount}</span>
+                  <span className="num rounded-full bg-orange px-2 text-xs font-semibold text-white" aria-label={`${dueCount} jatuh tempo`}>{dueCount}</span>
                 )}
                 <IconChevronRight width={16} className="text-ink-soft" />
               </Link>
@@ -106,7 +107,7 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
           {actions.map((a) => (
             <li key={a.kind}>
               <button type="button" onClick={() => { onClose(); openQuickAdd(a.kind); }}
-                className="card press flex h-full min-h-20 w-full cursor-pointer flex-col items-start gap-2 p-3 text-left shadow-[3px_3px_0_var(--color-ink)] hover:bg-cream">
+                className="card press flex h-full min-h-20 w-full cursor-pointer flex-col items-start gap-2 p-3.5 text-left hover:bg-cream">
                 <a.icon width={20} />
                 <span className="text-sm leading-tight font-medium">{a.label}</span>
                 <span className="text-xs leading-snug text-ink-soft">{a.hint}</span>
@@ -116,8 +117,8 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
         </ul>
       </section>
 
-      <div className="mt-6 flex items-center gap-3 border-t-[1.5px] border-ink pt-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-navy text-[0.8rem] font-semibold text-white" aria-hidden>AD</span>
+      <div className="mt-6 flex items-center gap-3 border-t border-line pt-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-navy text-[0.8rem] font-semibold text-white" aria-hidden>AD</span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-medium">Admin</div>
           <div className="text-xs text-ink-soft">Kost Mujair 12</div>
@@ -136,12 +137,13 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
 export function PageTabs({ cashHref }: { cashHref: string }) {
   const { isOn, onTap } = useNavHighlight();
   return (
-    <nav aria-label="Pindah halaman" className="mt-10 grid grid-cols-4 border-t-[1.5px] border-ink">
+    // A pill rail (Revolut sub-nav): the current page is the black pill.
+    <nav aria-label="Pindah halaman" className="mt-10 grid grid-cols-4 gap-1 rounded-full bg-card p-1">
       {withTo(cashHref).map((p) => (
         <Link key={p.href} href={p.to} aria-current={isOn(p.href) ? "page" : undefined} onClick={onTap(p.href)}
-          className="relative flex min-h-14 items-center justify-center text-center">
-          {isOn(p.href) && <span aria-hidden className="absolute inset-x-3 -top-[1.5px] h-[3px] bg-orange" />}
-          <span className={`eyebrow ${isOn(p.href) ? "" : "text-ink-soft"}`}>{p.label}</span>
+          className={`flex min-h-12 items-center justify-center rounded-full px-1 text-center text-[0.8125rem] font-medium transition-colors ${
+            isOn(p.href) ? "bg-navy text-white" : "text-ink-soft hover:text-ink"}`}>
+          {p.label}
         </Link>
       ))}
     </nav>

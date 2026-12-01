@@ -42,7 +42,7 @@ export function ExpenseList({ expenses, periodLabel, editable }: { expenses: Exp
   }
   const groups = [...byName.values()].sort((a, b) => b.total - a.total);
 
-  const row = "-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-cream";
+  const row = "-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-cream";
 
   return (
     <>
@@ -113,7 +113,7 @@ function ExpenseSheet({ expense, periodLabel, editable, onClose }: {
             <div className="num text-3xl font-medium tracking-tight">{rupiah(e.amount)}</div>
             <p className="text-sm font-medium break-words whitespace-pre-line">{titleOf(e)}</p>
           </div>
-          <dl className="divide-y divide-line border-y-[1.5px] border-ink text-sm">
+          <dl className="divide-y divide-line border-y border-line text-sm">
             {[
               ["Kategori", expenseCategoryName(e)],
               ["Buku kas", periodLabel],

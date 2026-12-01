@@ -122,7 +122,7 @@ export function ConfirmButton({ message, children, className, confirmText = "Hap
         </button>
         {!pending && (
           <button type="button" aria-label="Batal" title="Batal" onClick={() => setArmed(false)}
-            className="grid h-11 w-11 cursor-pointer place-items-center rounded-[4px] text-ink-soft hover:bg-cream hover:text-ink md:h-9 md:w-9">
+            className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-soft hover:bg-cream hover:text-ink md:h-9 md:w-9">
             <IconClose width={16} />
           </button>
         )}

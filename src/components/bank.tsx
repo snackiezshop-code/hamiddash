@@ -14,7 +14,7 @@ export function BankBadge({ bank }: { bank: string }) {
   if (!mark) return <span className="pill text-ink-soft">{bank}</span>;
   return (
     <span
-      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-[3px] border-[1.5px] border-ink px-1.5 text-[11px] font-bold tracking-wide"
+      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-line px-1.5 text-[11px] font-bold tracking-wide"
       style={{ background: mark.bg, color: mark.fg }}
       aria-label={`Bank ${bank}`}
     >
@@ -52,7 +52,7 @@ export function BankAccount({ bank, account, holder }: { bank: string | null; ac
       </span>
       <button type="button" onClick={copy} aria-label={copied ? "Tersalin" : `Salin nomor rekening ${account}`}
         title={copied ? "Tersalin" : "Salin nomor rekening"}
-        className={`-my-1.5 grid h-11 w-11 cursor-pointer place-items-center rounded-[4px] transition-colors ${
+        className={`-my-1.5 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors ${
           copied ? "bg-mint text-mint-deep" : "text-ink-soft hover:bg-cream hover:text-ink"
         }`}>
         {copied ? <IconCheck width={16} height={16} strokeWidth={3} /> : <IconCopy width={16} height={16} />}

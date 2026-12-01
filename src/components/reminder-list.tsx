@@ -56,7 +56,7 @@ export function ReminderList({ items, rooms }: { items: ReminderItem[]; rooms: {
           return (
             <li key={r.id} className="flex items-center gap-2 py-1">
               <button type="button" onClick={() => setOpenId(r.id)} aria-haspopup="dialog"
-                className="-ml-2 flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[4px] px-2 py-1.5 text-left transition-colors duration-200 hover:bg-cream">
+                className="-ml-2 flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors duration-200 hover:bg-cream">
                 <IconBadge icon={meta.icon} tone={meta.tone} />
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm font-medium break-words ${r.isDone ? "text-ink-soft line-through" : ""}`}>{r.title}</span>
@@ -72,7 +72,7 @@ export function ReminderList({ items, rooms }: { items: ReminderItem[]; rooms: {
               </button>
               {r.waHref && (
                 <a href={r.waHref} target="_blank" rel="noopener noreferrer" aria-label={`Kirim pengingat WhatsApp: ${r.title}`} title="Kirim pengingat WhatsApp"
-                  className="press grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-orange text-white shadow-[2px_2px_0_var(--color-ink)]">
+                  className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange text-white">
                   <IconWhatsApp width={20} height={20} />
                 </a>
               )}

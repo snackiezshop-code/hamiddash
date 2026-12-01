@@ -7,8 +7,10 @@ export function StatusPill({ status }: { status: RoomStatus }) {
   return <span className={`pill ${TONE_CLASS[STATUS_TONE[status]]}`}>{STATUS_LABEL[status]}</span>;
 }
 
-// Page title block: a small uppercase line over the title (date, section), the title, then any subtitle.
-export function PageHeader({ eyebrow, title, subtitle, actions, titleClassName = "h-display text-[1.75rem] leading-[1.1] md:text-[2rem]", actionsClassName = "" }: {
+// Page title block on the night band, joined to the black header: a small line over the title
+// (date, section), the title set large and tight, then any subtitle. Buttons in it invert to pills on black.
+export function PageHeader({ back, eyebrow, title, subtitle, actions, titleClassName = "h-display text-[2.25rem] leading-none md:text-[2.75rem]", actionsClassName = "" }: {
+  back?: ReactNode; // a back link, shown on its own row at the top of the band
   eyebrow?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -17,18 +19,19 @@ export function PageHeader({ eyebrow, title, subtitle, actions, titleClassName =
   actionsClassName?: string;
 }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <header className="band -mt-5 mb-6 flex flex-wrap items-end justify-between gap-4 pt-3 pb-8">
+      {back && <div className="-mb-3 w-full">{back}</div>}
       <div className="min-w-0 flex-1">
-        {eyebrow && <p className="eyebrow mb-1.5 text-ink-soft">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-2 text-white/72">{eyebrow}</p>}
         <h1 className={titleClassName}>{title}</h1>
-        {subtitle && <div className="mt-1.5 text-sm text-ink-soft">{subtitle}</div>}
+        {subtitle && <div className="mt-2 text-sm text-white/72">{subtitle}</div>}
       </div>
       {actions && <div className={`flex flex-wrap items-center gap-2 ${actionsClassName}`}>{actions}</div>}
     </header>
   );
 }
 
-// A number card: value large, label as a small uppercase line under it. Tone fills the card.
+// A number card: value large and tight, a small label under it. Tone fills the card.
 export function StatCard({ tone, icon, label, value, footer }: {
   tone: Tone;
   icon?: ReactNode;
@@ -39,7 +42,7 @@ export function StatCard({ tone, icon, label, value, footer }: {
   return (
     <div className={`card flex min-w-0 flex-col ${TONE_CLASS[tone]}`}>
       {icon && <span className="mb-3 opacity-80" aria-hidden>{icon}</span>}
-      <div className="num text-[1.35rem] leading-none font-medium tracking-[-0.01em] break-words">{value}</div>
+      <div className="num text-[1.5rem] leading-none font-medium tracking-[-0.03em] break-words">{value}</div>
       <div className="eyebrow mt-2">{label}</div>
       {footer && <div className="mt-2 text-xs">{footer}</div>}
     </div>
@@ -69,7 +72,7 @@ export function WaButton({ phone, text, label = "WhatsApp", iconOnly = false }: 
   if (iconOnly) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
-        className="press grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-orange text-white shadow-[2px_2px_0_var(--color-ink)]">
+        className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange text-white">
         <IconWhatsApp width={20} height={20} />
       </a>
     );
@@ -83,7 +86,7 @@ export function WaButton({ phone, text, label = "WhatsApp", iconOnly = false }: 
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-[4px] border-[1.5px] border-dashed border-ink/40 px-4 py-6 text-center text-sm text-ink-soft">{children}</p>;
+  return <p className="rounded-[16px] border border-line px-4 py-6 text-center text-sm text-ink-soft">{children}</p>;
 }
 
 // A headline rupiah figure: digits tight and tabular, "Rp" and the jt/rb suffix smaller and lighter

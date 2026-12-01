@@ -35,8 +35,8 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
   return (
     <section className="card" aria-labelledby="collect-title">
       <div className="flex items-center justify-between">
-        <h2 id="collect-title" className="eyebrow flex items-center gap-1.5 text-ink-soft">
-          <span aria-hidden className="h-1.5 w-1.5 bg-orange" />Tagih sekarang
+        <h2 id="collect-title" className="eyebrow flex scroll-mt-24 items-center gap-1.5 text-ink-soft">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-orange" />Tagih sekarang
         </h2>
         {items.length > 1 && <span className="eyebrow num text-ink-soft">{(i % items.length) + 1} / {items.length}</span>}
       </div>
@@ -44,22 +44,22 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
         <p className="mt-3 text-lg font-medium">Tidak ada sewa yang jatuh tempo atau telat hari ini.</p>
       ) : (
         <div aria-live="polite">
-          <p className="mt-2 text-2xl leading-tight font-medium tracking-[-0.01em] break-words">{item.tenant}</p>
+          <p className="mt-2 text-[1.75rem] leading-tight font-medium tracking-[-0.03em] break-words">{item.tenant}</p>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-            <Link href={`/kamar/${item.roomNumber}`} className="pill text-ink">Kamar {item.roomNumber}</Link>
+            <Link href={`/kamar/${item.roomNumber}`} className="pill bg-paper text-ink">Kamar {item.roomNumber}</Link>
             <span className="num">{item.paid > 0 && !item.annual && "sisa "}<b className="font-semibold text-ink">{rupiah(item.amount)}</b> · {item.annual ? `${item.annual.partial ? "sisa sewa tahunan" : "sewa tahunan"} ${item.annual.termLabel}` : item.periodLabel}</span>
             <span className={`font-medium ${item.daysUntilDue < 0 ? "text-orange-text" : "text-ink"}`}>{dueLabel(item.daysUntilDue)}</span>
           </p>
           {item.lapsedPromise && (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-[3px] border-[1.5px] border-orange-text px-2 py-1 text-xs font-semibold text-orange-text">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-blush px-2.5 py-1 text-xs font-semibold text-blush-deep">
               Janji lewat · {formatDate(item.lapsedPromise.date)}
             </p>
           )}
-          <div className="mt-4 h-[5px] bg-navy" aria-hidden />
+          <div className="mt-4 h-px bg-line" aria-hidden />
           <div className="mt-4 flex items-center gap-3">
             {item.waHref ? (
               <a href={item.waHref} target="_blank" rel="noopener noreferrer" className="group flex min-w-0 flex-1 items-center gap-3">
-                <span className="press grid h-12 w-12 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink bg-orange text-white shadow-[3px_3px_0_var(--color-ink)] group-active:translate-x-[3px] group-active:translate-y-[3px] group-active:shadow-none">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-orange text-white transition-transform duration-100 group-active:scale-95">
                   <IconWhatsApp width={22} />
                 </span>
                 <span className="min-w-0">
@@ -75,7 +75,7 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
             )}
             {items.length > 1 && (
               <button type="button" onClick={() => setI((n) => n + 1)} aria-label="Penghuni berikutnya"
-                className="press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[4px] border-[1.5px] border-ink bg-card shadow-[2px_2px_0_var(--color-ink)] hover:bg-cream">
+                className="press grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-paper hover:bg-cream">
                 <IconChevronRight width={20} />
               </button>
             )}
