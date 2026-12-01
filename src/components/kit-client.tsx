@@ -40,12 +40,21 @@ function SubmitCircle({ label }: { label: string }) {
 const sheetBody = "px-5 pt-4";
 const sheetBottom = { paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" };
 
+// Handing one sheet off to the next (menu → form): the outgoing sheet leaves without its exit
+// slide, so the new one rises over one steady backdrop instead of two stacked dims crossing.
+let handoffPending = false;
+export function handoffSheets() {
+  handoffPending = true;
+  setTimeout(() => { handoffPending = false; }, 600);
+}
+
 function Grabber() {
   return <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/20 md:hidden" aria-hidden />;
 }
 
-// Bottom sheet on phones, centred dialog from md up (shadcn Sheet on Radix Dialog: focus trap,
-// Escape, outside tap). `onClose` only fires when the user closes it, not when `open` flips to false.
+// Bottom sheet on phones that drags down to dismiss, centred dialog from md up (shadcn Sheet on
+// Base UI Drawer: focus trap, Escape, outside tap). `onClose` only fires when the user closes it,
+// not when `open` flips to false.
 export function Sheet({ open, onClose, title, children, headerRight }: {
   open: boolean;
   onClose: () => void;
@@ -55,7 +64,7 @@ export function Sheet({ open, onClose, title, children, headerRight }: {
 }) {
   return (
     <SheetRoot open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent aria-describedby={undefined}>
+      <SheetContent aria-describedby={undefined} instantExit={!open && handoffPending} steadyBackdrop={open && handoffPending}>
         <div className={sheetBody} style={sheetBottom}>
           <Grabber />
           <SheetHeader title={title} onClose={onClose} right={headerRight} />
@@ -98,7 +107,7 @@ export function FormSheet({ open, onClose, title, submitLabel, action, children,
 
   return (
     <SheetRoot open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent aria-describedby={undefined}>
+      <SheetContent aria-describedby={undefined} instantExit={!open && handoffPending} steadyBackdrop={open && handoffPending} keyboardAware>
         <form
           className={sheetBody}
           style={sheetBottom}
@@ -269,7 +278,7 @@ export function SegmentedLinks({ label, items }: { label: string; items: { href:
               <Link href={it.href} scroll={false} aria-current={active ? "page" : undefined}
                 onClick={(e) => { if (!e.metaKey && !e.ctrlKey) setTap({ href: it.href, from: here }); }}
                 className={`flex min-h-11 items-center justify-center rounded-full px-3 text-[0.8125rem] font-medium whitespace-nowrap transition-colors ${
-                  active ? "bg-navy text-white" : "text-ink-soft hover:text-ink"
+                  active ? "bg-navy text-white" : "text-ink-soft hover:text-ink active:bg-cream-2"
                 }`}>
                 {it.label}
               </Link>

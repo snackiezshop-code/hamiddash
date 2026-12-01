@@ -43,9 +43,10 @@ export function StatCard({ tone, icon, label, value, footer }: {
   footer?: ReactNode;
 }) {
   return (
-    <div className={`card flex min-w-0 flex-col ${TONE_CLASS[tone]}`}>
+    <div className={`card @container flex min-w-0 flex-col ${TONE_CLASS[tone]}`}>
       {icon && <span className="mb-3 opacity-80" aria-hidden>{icon}</span>}
-      <div className="num text-[1.5rem] leading-none font-medium tracking-[-0.03em] break-words">{value}</div>
+      {/* Scales with the card so a big total stays on one line instead of orphaning "Rp". */}
+      <div className="num text-[clamp(1.125rem,15.5cqi,1.5rem)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap">{value}</div>
       <div className="eyebrow mt-2">{label}</div>
       {footer && <div className="mt-2 text-xs">{footer}</div>}
     </div>
@@ -96,7 +97,8 @@ export function Empty({ children }: { children: ReactNode }) {
 // (DESIGN.md, money). `short` gives "Rp22,45 jt"; `signed` adds a "+" to positive amounts.
 // Screen readers get the plain text, since the visual split would otherwise read in pieces.
 // `animate`: the digits tick up from 0 (Magic UI Number Ticker) the first time the figure scrolls into view.
-export function Money({ value, short = false, signed = false, animate = false, className = "" }: { value: number; short?: boolean; signed?: boolean; animate?: boolean; className?: string }) {
+// `memoKey` (with animate): later visits only count when this figure changed.
+export function Money({ value, short = false, signed = false, animate = false, memoKey, className = "" }: { value: number; short?: boolean; signed?: boolean; animate?: boolean; memoKey?: string; className?: string }) {
   const text = (signed && value > 0 ? "+" : "") + (short ? rupiahShort(value) : rupiah(value));
   const m = text.match(/^([+-]?)Rp(.*?)( jt| rb)?$/);
   if (!m) return <span className={`money ${className}`}>{text}</span>;
@@ -104,8 +106,8 @@ export function Money({ value, short = false, signed = false, animate = false, c
   return (
     <span className={`money ${className}`}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {sign}<span className="money-unit mr-[0.1em]">Rp</span>{animate ? <Ticker digits={digits} /> : digits}{suffix && <span className="money-unit ml-[0.15em]">{suffix.trim()}</span>}
+      <span aria-hidden className="whitespace-nowrap">
+        {sign}<span className="money-unit mr-[0.1em]">Rp</span>{animate ? <Ticker digits={digits} memoKey={memoKey} /> : digits}{suffix && <span className="money-unit ml-[0.15em]">{suffix.trim()}</span>}
       </span>
     </span>
   );
@@ -113,8 +115,14 @@ export function Money({ value, short = false, signed = false, animate = false, c
 
 // Turns the formatted digits ("22,45" or "22.447.500") back into a number and ticks up to it,
 // keeping the same number of decimals so the end state matches the static figure exactly.
-function Ticker({ digits }: { digits: string }) {
+// An invisible copy of the final digits holds the width, so "jt" and the layout don't move mid-count.
+function Ticker({ digits, memoKey }: { digits: string; memoKey?: string }) {
   const decimals = digits.includes(",") ? digits.split(",")[1].length : 0;
   const n = Number(digits.replace(/\./g, "").replace(",", "."));
-  return <NumberTicker aria-hidden value={n} decimalPlaces={decimals} />;
+  return (
+    <span className="inline-grid">
+      <span aria-hidden className="invisible [grid-area:1/1]">{digits}</span>
+      <NumberTicker aria-hidden value={n} decimalPlaces={decimals} memoKey={memoKey} className="text-right [grid-area:1/1]" />
+    </span>
+  );
 }

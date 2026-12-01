@@ -58,7 +58,7 @@ export function ReminderList({ items, rooms }: { items: ReminderItem[]; rooms: {
           return (
             <li key={r.id} className="flex items-center gap-2 py-1">
               <button type="button" onClick={() => setOpenId(r.id)} aria-haspopup="dialog"
-                className="-ml-2 flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors duration-200 hover:bg-cream">
+                className="-ml-2 flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors duration-100 hover:bg-cream active:bg-cream-2">
                 <IconBadge icon={meta.icon} tone={meta.tone} />
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm font-medium break-words ${r.isDone ? "text-ink-soft line-through" : ""}`}>{r.title}</span>

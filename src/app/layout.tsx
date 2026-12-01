@@ -9,6 +9,9 @@ const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin"], weig
 export const metadata: Metadata = {
   title: "HamidKost",
   description: "Dasbor pengelolaan Kost Mujair 12",
+  // Installed iPhone app: the black header runs under the status bar (it pads itself with
+  // env(safe-area-inset-top)), so the clock sits on black with white text.
+  appleWebApp: { title: "HamidKost", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

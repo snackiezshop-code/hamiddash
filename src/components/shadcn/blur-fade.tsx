@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   AnimatePresence,
   motion,
@@ -11,6 +11,10 @@ import {
 } from "motion/react"
 
 type MarginType = UseInViewOptions["margin"]
+
+// Entrances already played in this app session (client memory; a full reload resets it), so a
+// screen opened tens of times a day only blurs in the first time (improve-animations: frequency).
+const playedIntros = new Set<string>()
 
 interface BlurFadeProps extends MotionProps {
   children: React.ReactNode
@@ -26,6 +30,8 @@ interface BlurFadeProps extends MotionProps {
   inView?: boolean
   inViewMargin?: MarginType
   blur?: string
+  /** Play this entrance once per app session; later visits render in place. */
+  introKey?: string
 }
 
 const getFilter = (v: Variants[string]) =>
@@ -42,9 +48,14 @@ export function BlurFade({
   inView = false,
   inViewMargin = "-50px",
   blur = "6px",
+  introKey,
   ...props
 }: BlurFadeProps) {
   const ref = useRef(null)
+  const [skip] = useState(() => (introKey ? playedIntros.has(introKey) : false))
+  useEffect(() => {
+    if (introKey) playedIntros.add(introKey)
+  }, [introKey])
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin })
   const isInView = !inView || inViewResult
   const defaultVariants: Variants = {
@@ -74,14 +85,14 @@ export function BlurFade({
     <AnimatePresence>
       <motion.div
         ref={ref}
-        initial="hidden"
+        initial={skip ? false : "hidden"}
         animate={isInView ? "visible" : "hidden"}
         exit="hidden"
         variants={combinedVariants}
         transition={{
-          delay: 0.04 + delay,
+          delay,
           duration,
-          ease: "easeOut",
+          ease: [0.23, 1, 0.32, 1],
           ...(shouldTransitionFilter ? { filter: { duration } } : {}),
         }}
         className={className}

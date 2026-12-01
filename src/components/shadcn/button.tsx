@@ -8,7 +8,7 @@ import { Slot } from "radix-ui"
 // `secondary` into a raised-black pill (unlayered rules in globals.css keyed on the bv-* marker
 // classes, so it also works for links styled with buttonVariants()).
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold tracking-[0.015em] whitespace-nowrap transition-[background-color,transform] duration-100 outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold tracking-[0.015em] whitespace-nowrap transition-[background-color,transform] duration-[120ms] outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

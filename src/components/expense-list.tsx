@@ -44,7 +44,7 @@ export function ExpenseList({ expenses, periodLabel, editable }: { expenses: Exp
   }
   const groups = [...byName.values()].sort((a, b) => b.total - a.total);
 
-  const row = "-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-cream";
+  const row = "-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-cream active:bg-cream-2";
 
   return (
     <>

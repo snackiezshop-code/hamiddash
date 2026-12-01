@@ -7,7 +7,7 @@ import { checkoutTenant } from "@/app/actions";
 import { STATUS_LABEL, annualText, formatDate, periodLabel, reminderText, rupiah, thanksText } from "@/lib/format";
 import { dueLabel } from "@/lib/reminder-items";
 import { AnnualPayButton } from "./annual";
-import { Avatar, Chevron, IconBadge, STATUS_PASTEL } from "./kit";
+import { Avatar, IconBadge, STATUS_PASTEL } from "./kit";
 import { Sheet } from "./kit-client";
 import { ConfirmButton } from "./forms";
 import { IconBed, IconEdit } from "./icons";
@@ -90,7 +90,7 @@ export function RoomRows({ rooms }: { rooms: DrawerRoom[] }) {
         const paid = r.status === "LUNAS" || r.status === "TAHUNAN";
         return (
           <li key={r.id}>
-            <button type="button" onClick={() => openRoom(r.number)} className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left hover:bg-cream"
+            <button type="button" onClick={() => openRoom(r.number)} className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-cream active:bg-cream-2"
               aria-label={`Kamar ${r.number}${r.tenant ? `, ${r.tenant.name}` : ", tanpa penghuni"}, ${STATUS_LABEL[r.status]}. Buka kamar`}>
               <span aria-hidden
                 className={`num grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-base font-medium ${
@@ -99,7 +99,7 @@ export function RoomRows({ rooms }: { rooms: DrawerRoom[] }) {
                 <span className={r.status === "RUSAK" ? "bg-card px-0.5" : ""}>{r.number}</span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className={`block truncate font-medium ${r.tenant ? "" : "text-ink-soft"}`}>{r.tenant?.name ?? "Tanpa penghuni"}</span>
+                <span className={`line-clamp-2 block font-medium break-words ${r.tenant ? "" : "text-ink-soft"}`}>{r.tenant?.name ?? "Tanpa penghuni"}</span>
                 <span className="num block truncate text-xs text-ink-soft">
                   {r.status === "TAHUNAN"
                     ? r.annual ? `${rupiah(r.annual.rent)} / tahun · s/d ${formatDate(r.annual.termEnd)}` : "Tahunan · data belum lengkap"
@@ -107,7 +107,6 @@ export function RoomRows({ rooms }: { rooms: DrawerRoom[] }) {
                 </span>
               </span>
               <StatusPill status={r.status} />
-              <Chevron />
             </button>
           </li>
         );

@@ -1,9 +1,22 @@
 "use client"
 
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react"
-import { useInView, useMotionValue, useSpring } from "motion/react"
+import { animate, useInView, useMotionValue, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
+
+// Magic UI Number Ticker, tuned for Hamid (review-animations / improve-animations):
+// - one 0.8s count on a strong ease-out that lands exactly on the value (the original spring
+//   flickered the last digits for ~10s and snapped at the end);
+// - Indonesian grouping (22.447.500, 22,45) and the parent's text colour;
+// - `memoKey` remembers the last value shown this session, so returning to a screen only animates
+//   when the number actually changed (and counts from the old number to the new one);
+// - Reduce Motion shows the final value straight away.
+const lastSeen = new Map<string, number>()
+
+const format = (n: number, decimals: number) =>
+  Intl.NumberFormat("id-ID", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    .format(Number(n.toFixed(decimals)))
 
 interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
   value: number
@@ -11,10 +24,9 @@ interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
   direction?: "up" | "down"
   delay?: number
   decimalPlaces?: number
+  memoKey?: string
 }
 
-// Magic UI Number Ticker, adapted for Hamid: Indonesian grouping (22.447.500, 22,45) and the
-// parent text colour, so it reads on the night band too.
 export function NumberTicker({
   value,
   startValue = 0,
@@ -22,55 +34,40 @@ export function NumberTicker({
   delay = 0,
   className,
   decimalPlaces = 0,
+  memoKey,
   ...props
 }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const motionValue = useMotionValue(direction === "down" ? value : startValue)
-  const springValue = useSpring(motionValue, {
-    damping: 60,
-    stiffness: 100,
-  })
+  const reduce = useReducedMotion()
+  const to = direction === "down" ? startValue : value
+  const remembered = memoKey ? lastSeen.get(memoKey) : undefined
+  const from = remembered ?? (direction === "down" ? value : startValue)
+  const motionValue = useMotionValue(from)
   const isInView = useInView(ref, { once: true, margin: "0px" })
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null
-
-    if (isInView) {
-      timer = setTimeout(() => {
-        motionValue.set(direction === "down" ? startValue : value)
-      }, delay * 1000)
-    }
-
-    return () => {
-      if (timer !== null) {
-        clearTimeout(timer)
-      }
-    }
-  }, [motionValue, isInView, delay, value, direction, startValue])
 
   useEffect(
     () =>
-      springValue.on("change", (latest) => {
-        if (ref.current) {
-          ref.current.textContent = Intl.NumberFormat("id-ID", {
-            minimumFractionDigits: decimalPlaces,
-            maximumFractionDigits: decimalPlaces,
-          }).format(Number(latest.toFixed(decimalPlaces)))
-        }
+      motionValue.on("change", (latest) => {
+        if (ref.current) ref.current.textContent = format(latest, decimalPlaces)
       }),
-    [springValue, decimalPlaces]
+    [motionValue, decimalPlaces]
   )
 
+  useEffect(() => {
+    if (!isInView) return
+    if (memoKey) lastSeen.set(memoKey, to)
+    if (reduce || motionValue.get() === to) {
+      motionValue.jump(to)
+      if (ref.current) ref.current.textContent = format(to, decimalPlaces)
+      return
+    }
+    const controls = animate(motionValue, to, { duration: 0.8, ease: [0.23, 1, 0.32, 1], delay })
+    return () => controls.stop()
+  }, [motionValue, isInView, to, delay, reduce, memoKey, decimalPlaces])
+
   return (
-    <span
-      ref={ref}
-      className={cn(
-        "inline-block tabular-nums",
-        className
-      )}
-      {...props}
-    >
-      {startValue}
+    <span ref={ref} className={cn("inline-block tabular-nums", className)} {...props}>
+      {format(from, decimalPlaces)}
     </span>
   )
 }

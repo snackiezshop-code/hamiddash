@@ -108,20 +108,5 @@ export const EXPENSE_META: Record<ExpenseCategory, CategoryMeta> = {
   LAINNYA: { tone: "blush", icon: IconMore },
 };
 
-// Rent collected this month: one segment per room that owes rent (empty and broken rooms don't
-// count; yearly payers count as paid), inside a white pill track. Paid segments are navy, like a paid
-// room tile (orange is kept for what is due now), and fill in room order on load.
-export function RentProgress({ rooms }: { rooms: { id: string; number: number; paid: boolean }[] }) {
-  const paid = rooms.filter((r) => r.paid).length;
-  return (
-    <div role="progressbar" aria-valuemin={0} aria-valuemax={rooms.length} aria-valuenow={paid}
-      aria-label={`Sewa masuk: ${paid} dari ${rooms.length} kamar`}
-      className="flex h-3.5 gap-[3px] rounded-full bg-paper p-[3px]">
-      {rooms.map((r, i) => (
-        <span key={r.id} title={`Kamar ${r.number} · ${r.paid ? "lunas" : "belum bayar"}`}
-          className={`min-w-0 flex-1 rounded-full ${r.paid ? "seg-fill bg-navy" : ""}`}
-          style={{ animationDelay: `${i * 40}ms` }} />
-      ))}
-    </div>
-  );
-}
+// The rent bar lives in motion.tsx (a client piece that plays its fill once per session).
+export { RentProgress } from "./motion";

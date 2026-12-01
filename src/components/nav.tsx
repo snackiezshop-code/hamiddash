@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { logout } from "@/app/actions";
 import { IconChevronRight, IconLogout } from "./icons";
 import { useQuickAdd } from "./quick-add";
-import { Sheet } from "./kit-client";
+import { Sheet, handoffSheets } from "./kit-client";
 import { SubmitButton } from "./forms";
 import { NotificationBell, type Notification } from "./notification-bell";
 import { HkMark } from "./logo";
@@ -51,7 +51,7 @@ export function AppHeader({ notifications, ...nav }: NavProps & { notifications:
       <div className="relative mx-auto flex h-16 max-w-[560px] items-center justify-between gap-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
         {/* Logo circle with the wordmark beside it, as on Login; the bell raised dark and the menu in white on the right. */}
         <Link href="/" aria-label="HamidKost, ke Ringkasan" className="press group flex min-w-0 items-center gap-2.5">
-          <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-night-raised text-white group-hover:bg-night-hover">
+          <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-night-raised text-white group-hover:bg-night-hover group-active:bg-night-hover">
             <HkMark className="h-full w-full" />
           </span>
           <span aria-hidden className="h-display truncate text-[1.375rem] leading-none">HamidKost.</span>
@@ -82,7 +82,7 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
     lastPath.current = pathname;
   }, [pathname, open, onClose]);
 
-  const row = "flex min-h-12 items-center gap-3 border-b border-line px-1 text-base";
+  const row = "flex min-h-12 items-center gap-3 border-b border-line px-1 text-base transition-colors active:bg-card";
   return (
     <Sheet open={open} onClose={onClose} title="Menu">
       <nav aria-label="Halaman">
@@ -108,7 +108,7 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
         <ul className="grid grid-cols-2 gap-2.5">
           {actions.map((a) => (
             <li key={a.kind}>
-              <button type="button" onClick={() => { onClose(); openQuickAdd(a.kind); }}
+              <button type="button" onClick={() => { handoffSheets(); onClose(); openQuickAdd(a.kind); }}
                 className="card press flex h-full min-h-20 w-full cursor-pointer flex-col items-start gap-2 p-3.5 text-left hover:bg-cream">
                 <a.icon width={20} />
                 <span className="text-sm leading-tight font-medium">{a.label}</span>
@@ -144,7 +144,7 @@ export function PageTabs({ cashHref }: { cashHref: string }) {
       {withTo(cashHref).map((p) => (
         <Link key={p.href} href={p.to} aria-current={isOn(p.href) ? "page" : undefined} onClick={onTap(p.href)}
           className={`flex min-h-12 items-center justify-center rounded-full px-1 text-center text-[0.8125rem] font-medium transition-colors ${
-            isOn(p.href) ? "bg-navy text-white" : "text-ink-soft hover:text-ink"}`}>
+            isOn(p.href) ? "bg-navy text-white" : "text-ink-soft hover:text-ink active:bg-cream-2"}`}>
           {p.label}
         </Link>
       ))}

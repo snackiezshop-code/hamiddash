@@ -1,75 +1,94 @@
 "use client"
 
 import * as React from "react"
+import { Drawer } from "@base-ui/react/drawer"
 import { cn } from "@/lib/utils"
-import { Dialog as SheetPrimitive } from "radix-ui"
 
-// shadcn Sheet in the Malam system: a white bottom sheet with 24px top corners on phones, a
-// centred 24px dialog from md up, over a 60% black backdrop. Radix gives focus trapping,
-// Escape, outside-tap to close and scroll locking. The close button lives in the app's own
-// sheet header (kit-client.tsx), so this content has none of its own.
+// The shadcn Sheet API on Base UI's Drawer (Emil Kowalski's gestures skill): a bottom sheet you can
+// drag down to dismiss on a phone. It tracks the finger 1:1 while it's down, then settles on the iOS
+// sheet curve (cubic-bezier(0.32,0.72,0,1), 500ms; faster when flung), and can be caught mid-way.
+// From md up it is a centred dialog. Base UI handles focus trap, Escape, outside tap and scroll lock.
+//
+// Taps on a sonner toast (Batalkan over an open sheet) don't count as "outside" and don't close it.
+// `instantExit` skips the exit slide and `steadyBackdrop` the incoming fade, for handing one sheet
+// off to the next over one steady backdrop.
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
-}
+type RootProps = React.ComponentProps<typeof Drawer.Root>
 
-function SheetTrigger({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
-}
-
-function SheetClose({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Close>) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
-}
-
-function SheetPortal({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
-}
-
-function SheetOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+function Sheet({ onOpenChange, ...props }: RootProps) {
   return (
-    <SheetPrimitive.Overlay
-      data-slot="sheet-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-night/60 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        className
-      )}
+    <Drawer.Root
+      data-slot="sheet"
+      swipeDirection="down"
+      onOpenChange={(open, details) => {
+        if (!open && details.reason === "outside-press") {
+          const target = details.event.target as Element | null
+          if (target?.closest?.("[data-sonner-toaster]")) {
+            details.cancel()
+            return
+          }
+        }
+        onOpenChange?.(open, details)
+      }}
       {...props}
     />
   )
 }
 
+function SheetTrigger(props: React.ComponentProps<typeof Drawer.Trigger>) {
+  return <Drawer.Trigger data-slot="sheet-trigger" {...props} />
+}
+
+function SheetClose(props: React.ComponentProps<typeof Drawer.Close>) {
+  return <Drawer.Close data-slot="sheet-close" {...props} />
+}
+
 function SheetContent({
   className,
   children,
+  instantExit = false,
+  steadyBackdrop = false,
+  keyboardAware = false,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content>) {
-  return (
-    <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content
-        data-slot="sheet-content"
+}: React.ComponentProps<typeof Drawer.Popup> & { instantExit?: boolean; steadyBackdrop?: boolean; keyboardAware?: boolean }) {
+  const portal = (
+    <Drawer.Portal>
+      <Drawer.Backdrop
+        data-slot="sheet-overlay"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-[24px] bg-background text-foreground outline-none duration-200",
-          "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom",
-          "md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-full md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[24px]",
-          "md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:zoom-in-[0.97] md:data-[state=open]:fade-in-0 md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=closed]:fade-out-0",
-          className
+          "fixed inset-0 z-50 min-h-dvh bg-night opacity-[calc(0.6*(1-var(--drawer-swipe-progress)))] transition-opacity duration-500 ease-(--ease-drawer)",
+          "data-starting-style:opacity-0 data-ending-style:opacity-0 data-swiping:duration-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]",
+          "supports-[-webkit-touch-callout:none]:absolute",
+          instantExit && "data-ending-style:duration-0",
+          // Taking over from a sheet that just closed: the dim is already there, so don't fade it in.
+          steadyBackdrop && "data-starting-style:opacity-60 data-starting-style:duration-0"
         )}
-        {...props}
-      >
-        {children}
-      </SheetPrimitive.Content>
-    </SheetPortal>
+      />
+      <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4">
+        <Drawer.Popup
+          data-slot="sheet-content"
+          className={cn(
+            // Phone: a bottom sheet with 3rem of bleed below, so a drag upward never shows a gap.
+            "relative -mb-12 max-h-[calc(92dvh+3rem)] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-background pb-12 text-foreground outline-none touch-auto",
+            "[transform:translateY(var(--drawer-swipe-movement-y))] transition-transform duration-500 ease-(--ease-drawer) will-change-transform",
+            "data-swiping:select-none data-swiping:duration-0",
+            // A sheet opened on top (nested drawer): this one steps back, iOS-style, a touch smaller and dimmer.
+            "origin-top data-nested-drawer-open:scale-[0.95] data-nested-drawer-open:brightness-[0.82] [transition-property:transform,translate,scale,filter]",
+            "data-starting-style:[transform:translateY(calc(100%-3rem+2px))] data-ending-style:[transform:translateY(calc(100%-3rem+2px))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]",
+            // md up: a centred 24px dialog that fades and scales a touch.
+            "md:mb-0 md:max-h-[85dvh] md:max-w-lg md:rounded-[24px] md:pb-0 md:transition-[transform,opacity] md:duration-200 md:ease-(--ease-out)",
+            "md:data-starting-style:[transform:scale(0.97)] md:data-starting-style:opacity-0 md:data-ending-style:[transform:scale(0.97)] md:data-ending-style:opacity-0 md:data-ending-style:duration-150",
+            instantExit && "data-ending-style:duration-0 md:data-ending-style:duration-0",
+            className
+          )}
+          {...props}
+        >
+          <Drawer.Content>{children}</Drawer.Content>
+        </Drawer.Popup>
+      </Drawer.Viewport>
+    </Drawer.Portal>
   )
+  return keyboardAware ? <Drawer.VirtualKeyboardProvider>{portal}</Drawer.VirtualKeyboardProvider> : portal
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -92,12 +111,9 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
+function SheetTitle({ className, ...props }: React.ComponentProps<typeof Drawer.Title>) {
   return (
-    <SheetPrimitive.Title
+    <Drawer.Title
       data-slot="sheet-title"
       className={cn("h-display min-w-0 flex-1 truncate text-center text-lg", className)}
       {...props}
@@ -105,12 +121,9 @@ function SheetTitle({
   )
 }
 
-function SheetDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
+function SheetDescription({ className, ...props }: React.ComponentProps<typeof Drawer.Description>) {
   return (
-    <SheetPrimitive.Description
+    <Drawer.Description
       data-slot="sheet-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}

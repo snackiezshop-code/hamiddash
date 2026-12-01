@@ -51,6 +51,10 @@ export function RoomSearch({ rooms }: { rooms: SearchRoom[] }) {
         <IconSearch width={18} height={18} className="shrink-0 text-ink-soft" />
         <input
           type="search"
+          enterKeyHint="search"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={query}
           placeholder="Nomor kamar, nama, atau no. HP"
           aria-label="Cari kamar atau penghuni"

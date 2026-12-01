@@ -31,7 +31,7 @@ export function AnimatedCircularProgressBar({
           "--percent-to-px": `${percentPx}px`,
           "--gap-percent": "5",
           "--offset-factor": "0",
-          "--transition-length": "1s",
+          "--transition-length": "600ms",
           "--transition-step": "200ms",
           "--delay": "0s",
           "--percent-to-deg": "3.6deg",
@@ -64,7 +64,7 @@ export function AnimatedCircularProgressBar({
                   "calc(var(--stroke-percent) * var(--percent-to-px)) var(--circumference)",
                 transform:
                   "rotate(calc(1turn - 90deg - (var(--gap-percent) * var(--percent-to-deg) * var(--offset-factor-secondary)))) scaleY(-1)",
-                transition: "all var(--transition-length) ease var(--delay)",
+                transition: "stroke-dasharray var(--transition-length) cubic-bezier(0.23, 1, 0.32, 1) var(--delay), transform var(--transition-length) cubic-bezier(0.23, 1, 0.32, 1) var(--delay)",
                 transformOrigin:
                   "calc(var(--circle-size) / 2) calc(var(--circle-size) / 2)",
               } as React.CSSProperties
@@ -87,7 +87,7 @@ export function AnimatedCircularProgressBar({
               strokeDasharray:
                 "calc(var(--stroke-percent) * var(--percent-to-px)) var(--circumference)",
               transition:
-                "var(--transition-length) ease var(--delay),stroke var(--transition-length) ease var(--delay)",
+                "var(--transition-length) cubic-bezier(0.23, 1, 0.32, 1) var(--delay),stroke var(--transition-length) cubic-bezier(0.23, 1, 0.32, 1) var(--delay)",
               transitionProperty: "stroke-dasharray,transform",
               transform:
                 "rotate(calc(-90deg + var(--gap-percent) * var(--offset-factor) * var(--percent-to-deg)))",
@@ -99,7 +99,7 @@ export function AnimatedCircularProgressBar({
       </svg>
       <span
         data-current-value={currentPercent}
-        className="animate-in fade-in absolute inset-0 m-auto size-fit delay-(--delay) duration-(--transition-length) ease-linear"
+        className="animate-in fade-in absolute inset-0 m-auto size-fit delay-(--delay) duration-200 ease-out"
       >
         {currentPercent}
       </span>

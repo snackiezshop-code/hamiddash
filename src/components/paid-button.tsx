@@ -5,7 +5,7 @@ import { markRoomPaid, undoRentPayment } from "@/app/actions";
 import { IconCheck } from "./icons";
 import { runUndo, toast } from "./toast";
 import { buttonVariants } from "@/components/shadcn/button";
-import { celebrate } from "./motion";
+import { celebrate, preloadConfetti } from "./motion";
 
 // Marks a room's rent paid for the month, then offers a WhatsApp thank-you to the tenant and
 // Batalkan, which puts it back to unpaid with whatever part payment had come in before.
@@ -30,7 +30,7 @@ export function PaidButton({ incomeId, roomNumber, className = "" }: { incomeId:
     ]);
   });
   return (
-    <button type="button" onClick={pay} disabled={pending} aria-label={`Tandai kamar ${roomNumber} lunas`} title="Tandai lunas"
+    <button type="button" onClick={pay} onPointerDown={() => void preloadConfetti()} disabled={pending} aria-label={`Tandai kamar ${roomNumber} lunas`} title="Tandai lunas"
       className={buttonVariants({ size: "icon", className })}>
       {pending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden /> : <IconCheck width={20} strokeWidth={2.4} />}
     </button>
