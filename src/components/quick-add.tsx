@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { IconAlarmClock, IconBanknote, IconChevronRight, IconReceipt, IconUserPlus, type AppIcon } from "./icons";
 import { addExpense, addReminder, addTenant, updateRoomIncome } from "@/app/actions";
 import { rupiah } from "@/lib/format";
-import { Field, FormSheet, SelectPill, Sheet } from "./kit-client";
+import { Field, FormSheet, SelectPill, Sheet, handoffSheets } from "./kit-client";
 import { AmountInput } from "./forms";
 import { ReminderFields } from "./reminder-form";
 import { ExpenseCategoryField } from "./expense-category-field";
@@ -69,7 +69,7 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
         <ul className="flex flex-col gap-2">
           {actions.map((a) => (
             <li key={a.kind}>
-              <button type="button" onClick={() => open(a.kind)}
+              <button type="button" onClick={() => { handoffSheets(); open(a.kind); }}
                 className="card press flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left hover:bg-cream">
                 <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink ${a.tone}`} aria-hidden>
                   <a.icon width={20} />

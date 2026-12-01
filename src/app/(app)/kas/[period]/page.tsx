@@ -153,16 +153,16 @@ export default async function CashPeriodPage({ params, searchParams }: PageProps
         <div className="flex flex-col gap-4">
           <section className="card bg-navy text-white" aria-labelledby="closing-title">
             <h2 id="closing-title" className="eyebrow">Saldo akhir · {label}</h2>
-            <p className="mt-3 text-[2.4rem] leading-none font-medium break-words"><Money animate value={s.closingBalance} /></p>
+            <p className="mt-3 text-[2.4rem] leading-none font-medium break-words"><Money animate memoKey={`kas-saldo-${slug}`} value={s.closingBalance} /></p>
             <p className="mt-3 text-sm text-white/85">
               Arus kas bersih <span className="num font-semibold text-white">{s.netFlow >= 0 ? "+" : ""}{rupiah(s.netFlow)}</span> dari saldo awal <span className="num">{rupiah(s.openingBalance)}</span>
             </p>
           </section>
 
           <div className="grid grid-cols-2 gap-3">
-            <StatCard tone="white" label="Pemasukan" value={<Money animate value={s.incomeTotal} />}
+            <StatCard tone="white" label="Pemasukan" value={<Money animate memoKey={`kas-masuk-${slug}`} value={s.incomeTotal} />}
               footer={<span className="text-ink-soft">Sewa {rupiah(s.roomTotal)} · lain {rupiah(s.additionalTotal)}</span>} />
-            <StatCard tone="white" label="Pengeluaran" value={<Money animate value={s.expenseTotal} />}
+            <StatCard tone="white" label="Pengeluaran" value={<Money animate memoKey={`kas-keluar-${slug}`} value={s.expenseTotal} />}
               footer={<span className="text-ink-soft">{period.expenses.length} transaksi</span>} />
           </div>
 

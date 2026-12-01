@@ -116,7 +116,7 @@ No 1.5px ink borders. Borders, where needed, are 1px `line` hairlines (inputs, t
 ## Components
 
 ### shadcn/ui primitives (`src/components/shadcn/`)
-Since 2026-12-01 the base components are shadcn/ui (Radix underneath): `button`, `input`, `textarea`, `label`, `badge`, `select`, `sheet`, `switch` and `sonner` (toasts). The folder is `shadcn/`, not `ui/`, because `src/components/ui.tsx` already exists; `components.json` points the CLI there. Each file is restyled to this system, and every shadcn colour name (`primary`, `background`, `ring`, `popover`, …) maps onto the tokens above in `globals.css`.
+Since 2026-12-01 the base components are shadcn/ui (Radix underneath; the sheet is Base UI's Drawer): `button`, `input`, `textarea`, `label`, `badge`, `select`, `sheet`, `switch` and `sonner` (toasts). The folder is `shadcn/`, not `ui/`, because `src/components/ui.tsx` already exists; `components.json` points the CLI there. Each file is restyled to this system, and every shadcn colour name (`primary`, `background`, `ring`, `popover`, …) maps onto the tokens above in `globals.css`.
 
 - **Button.** Use `<Button>`, or `buttonVariants({ variant, size })` on a `<Link>` or `<a>`.
   - `default`: black pill, one per screen.
@@ -130,7 +130,13 @@ Since 2026-12-01 the base components are shadcn/ui (Radix underneath): `button`,
 - **Label:** 13px ink-soft, above its field. For a caption over a group of controls that is not a `<label>`, use the `label` utility on a `<span>`.
 - **Badge:** soft tinted pill, `tone` = `mint | blush | butter | peri | ink | white | plain`. `StatusPill` is `<Badge tone={STATUS_TONE[status]}>`.
 - **Select:** 48px pill trigger, white 16px panel with `shadow-float`, 44px rows.
-- **Sheet:** bottom sheet with 24px top corners on phones, centred 24px dialog from `md` up, `bg-night/60` backdrop.
+- **Sheet:** Base UI Drawer (`@base-ui/react/drawer`) behind the shadcn Sheet API.
+  - On phones it is a bottom sheet that **drags down to dismiss**. It tracks the finger 1:1 and settles on `--ease-drawer` (500ms, quicker when flung). It has 24px top corners and 3rem of bleed.
+  - From `md` up it is a centred 24px dialog (200ms scale and fade).
+  - A sheet opened on top steps the one behind back to 95% scale and 82% brightness.
+  - `instantExit`/`steadyBackdrop` (set through `handoffSheets()`) hand one sheet to the next over one backdrop.
+  - Taps on a toast never close a sheet.
+  - FormSheet adds `VirtualKeyboardProvider`.
 - **Switch:** 48×28 track, black when on.
 - **Toaster (sonner):** one black 20px toast at a time, bottom centre, actions as translucent white pills.
 - **Icons:** Lucide (`lucide-react`, the shadcn default, chosen 2026-12-01 over Phosphor, Tabler, Remix and Material). Import from `icons.tsx` (`IconHome`, `IconBell`, …), never from `lucide-react` directly, so the set stays swappable in one file. A shadcn component that imports lucide can stay as it is, or switch to the `icons.tsx` name.
@@ -198,19 +204,47 @@ Downloads go through `ReportDownload` (`src/components/report-download.tsx`), no
 ## Motion
 
 ### Magic UI animations (2026-12-01, the Admin's call)
-The Admin asked to set this file's "no decoration / no count-up" rules aside and try Magic UI (magicui.design, installed through the shadcn CLI as `@magicui/<name>` into `src/components/shadcn/`). These are deliberate. Keep them unless the Admin says otherwise.
-- **Number Ticker:** the hero counts on Ringkasan (`Tick` in `src/components/motion.tsx`) and `<Money animate>` (Ringkasan money cards, Buku kas saldo akhir, pemasukan and pengeluaran). It uses Indonesian grouping, and screen readers get the real figure.
-- **Blur Fade:** the Ringkasan hero, money cards, rent card and collect card blur in one after another.
-- **Border Beam:** a white-to-orange beam travels round the cobalt "Tagih sekarang" card while rent is due.
-- **Animated Circular Progress Bar:** `RentGauge` shows rent collected, beside the room bar.
-- **Animated List:** notification rows drop in one by one when the panel opens.
-- **Confetti** (`celebrate()`, canvas-confetti): a burst when a room is marked lunas, fully paid through Bayar sebagian, or annual rent is recorded. It is off under reduced motion.
-- Dependencies: `motion` and `canvas-confetti`. When adding more, refuse the CLI's offer to overwrite `button.tsx`, and remove the `cn` npm package if it sneaks in again.
+The Admin set aside this file's old "no decoration / no count-up" rules for Magic UI (installed through the shadcn CLI as `@magicui/<name>` into `src/components/shadcn/`). The pieces were then tuned with Emil Kowalski's motion skills (`review-animations`, `improve-animations`, `choreograph`, `animation-performance`). Keep them unless the Admin says otherwise.
+- **Number Ticker:**
+  - Used for the hero counts (`Tick`) and `<Money animate memoKey>`.
+  - One 0.8s count on `--ease-out` that lands exactly on the value, with Indonesian grouping.
+  - An invisible copy of the final digits holds the width.
+  - `memoKey` remembers the last value this session, so revisits only count when the number changed.
+- **Blur Fade (Ringkasan entrance):**
+  - Once per app session (`introKey`).
+  - Hero at 0ms (320ms, 4px blur), then CTA 50, money 90, rent 120 and collect 140ms (240–260ms, no blur). All on `--ease-out`.
+  - Everything has settled by about 400ms.
+- **Border Beam:** pure CSS (`.border-beam` keyframes). One ~2.4s lap every 8.4s, starting 1s after load, on the cobalt "Tagih sekarang" card while rent is due.
+- **Rent gauge and bar:**
+  - The gauge fills 600ms after a 120ms delay, in step with its card.
+  - The bar segments wipe in with `clip-path` and a shrinking stagger, once per session. A room paid later fills at once.
+- **Notifications:** rows in reading order, each fading down 6px over 200ms, with a stagger that totals ≤100ms. The panel zooms from its corner in 150ms. The old Animated List (scale(0), rows pushed under the finger) was removed.
+- **Confetti** (`celebrate()`): two 45-particle bursts from the lower corners, so the toast's Batalkan stays clear. It runs on a worker canvas and is preloaded by `preloadConfetti()` on the tap that leads to it. Off under Reduce Motion.
+- **CollectCard:** the → sits in the header. The tenant slides across in 200ms when it changes (`AnimatePresence mode="popLayout"`).
+- **Dependencies:** `motion`, `canvas-confetti`, `@base-ui/react`. When adding Magic UI parts, refuse the CLI's offer to overwrite `button.tsx`, and remove the `cn` npm package if it sneaks in again.
 
-
-- Short and functional: 100ms press (scale), 200ms sheet and toast, 260ms rent-bar fill.
-- Every animation is off under `prefers-reduced-motion`.
-- No count-up numbers, confetti, mascots or decorative motion.
+### Rules
+- **Curves are tokens in `@theme`:**
+  - `--ease-out: cubic-bezier(0.23,1,0.32,1)` is also Tailwind's `ease-out` and the default transition curve;
+  - `--ease-drawer: cubic-bezier(0.32,0.72,0,1)` is for sheets.
+- **Durations:**
+  - press 120ms (scale 0.98, room tiles 0.96);
+  - small UI 150–260ms;
+  - sheets 500ms in and swipe-scaled out;
+  - toasts are sonner's.
+- **Reduce Motion:**
+  - CSS animations and transitions drop to ~0, and loops run once.
+  - `MotionProvider` (`MotionConfig reducedMotion="user"`) keeps Motion to fades only.
+  - Tickers show the final value; the beam is hidden; skeletons don't pulse.
+- **Frequency:** a surface seen tens of times a day animates once per session, or only when its data changed.
+- **Touch (mobile-native):**
+  - every tappable row has an `active:` state;
+  - hover is only for real pointers;
+  - controls don't select text or show the long-press callout;
+  - `touch-action: manipulation` prevents double-tap zoom;
+  - the installed app doesn't rubber-band at the top;
+  - the status bar is `black-translucent`;
+  - Login uses `svh`.
 
 ## Accessibility
 

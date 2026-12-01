@@ -206,7 +206,7 @@ export function MonthlyReport({ period, summary }: Props) {
                     <Text style={[s.cell, s.center, s.muted, { width: 18 }]}>{i + 1}</Text>
                     <Text style={[s.cell, { flex: 1 }]}>Kamar {r.room.number}</Text>
                     <View style={{ width: 58 }}><Text style={[s.chip, chipStyle(r.status)]}>{STATUS_ID[r.status]}</Text></View>
-                    <Text style={[s.cell, s.right, s.muted, { width: 60 }]}>{price ? `${rp(price)}${yearly ? "/th" : ""}` : "-"}</Text>
+                    <Text style={[s.cell, s.right, s.muted, { width: 60 }]}>{price ? rp(price) : "-"}</Text>
                     <Text style={[s.cell, s.right, { width: 60 }, r.status === "TUNDA_BAYAR" ? { color: C.orangeText } : {}]}>
                       {yearly ? "-" : rpOrDash(r.amount)}
                     </Text>

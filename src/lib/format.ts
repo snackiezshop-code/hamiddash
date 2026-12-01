@@ -14,7 +14,7 @@ export function rupiah(n: number) {
 export function rupiahShort(n: number) {
   const abs = Math.abs(n);
   const sign = n < 0 ? "-" : "";
-  if (abs >= 1_000_000) return `${sign}Rp${(abs / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} jt`;
+  if (abs >= 999_500) return `${sign}Rp${(abs / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} jt`;
   if (abs >= 1_000) return `${sign}Rp${Math.round(abs / 1_000)} rb`;
   return rupiah(n);
 }

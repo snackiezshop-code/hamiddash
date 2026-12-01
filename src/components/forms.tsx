@@ -59,6 +59,7 @@ export function AmountInput({ name, defaultValue, ...rest }: AmountInputProps) {
         ref={ref}
         type="text"
         inputMode="numeric"
+        enterKeyHint="done"
         autoComplete="off"
         value={groupDots(digits)}
         onChange={(e) => {

@@ -6,6 +6,7 @@ import { AppHeader, PageTabs } from "@/components/nav";
 import { dueItems, dueReminders } from "@/lib/reminders";
 import { getNotifications } from "@/lib/notifications";
 import { Toaster } from "@/components/toast";
+import { MotionProvider } from "@/components/motion";
 import { HomeOnOpen } from "@/components/home-on-open";
 import { QuickAddProvider, type QuickAddData } from "@/components/quick-add";
 
@@ -46,6 +47,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const cashHref = latest ? `/kas/${periodSlug(latest.year, latest.month)}` : "/kas";
 
   return (
+    <MotionProvider>
     <QuickAddProvider data={quickAdd}>
       <AppHeader cashHref={cashHref} dueCount={dueCount} notifications={notifications} />
       {/* One column on every screen size, at most 560px wide. */}
@@ -56,5 +58,6 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <Toaster />
       <HomeOnOpen />
     </QuickAddProvider>
+    </MotionProvider>
   );
 }

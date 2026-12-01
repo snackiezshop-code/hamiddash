@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { formatDate, rupiah } from "@/lib/format";
 import { dueLabel } from "@/lib/reminder-items";
 import { IconChevronRight, IconWhatsApp } from "./icons";
@@ -31,6 +32,8 @@ export type CollectItem = {
 
 // Rent to collect now (due today or late), one tenant at a time: send the WhatsApp reminder or
 // mark it paid, or record a promise to pay later (janji bayar), then step to the next with →.
+// The → sits in the header next to the counter so it stays under the thumb between tenants, and the
+// tenant slides across on the strong ease-out when it changes (apple-design: spatial consistency).
 export function CollectCard({ items }: { items: CollectItem[] }) {
   const [i, setI] = useState(0);
   const item = items.length ? items[i % items.length] : null;
@@ -40,12 +43,23 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
         <h2 id="collect-title" className="eyebrow flex scroll-mt-24 items-center gap-1.5 text-ink-soft">
           <span aria-hidden className="h-2 w-2 rounded-full bg-orange" />Tagih sekarang
         </h2>
-        {items.length > 1 && <span className="eyebrow num text-ink-soft">{(i % items.length) + 1} / {items.length}</span>}
+        {items.length > 1 && (
+          <span className="-my-2 flex items-center gap-2">
+            <span className="eyebrow num text-ink-soft">{(i % items.length) + 1} / {items.length}</span>
+            <button type="button" onClick={() => setI((n) => n + 1)} aria-label="Penghuni berikutnya"
+              className={buttonVariants({ variant: "secondary", size: "icon" })}>
+              <IconChevronRight width={20} />
+            </button>
+          </span>
+        )}
       </div>
       {!item ? (
         <p className="mt-3 text-lg font-medium">Tidak ada sewa yang jatuh tempo atau telat hari ini.</p>
       ) : (
-        <div aria-live="polite">
+        <div aria-live="polite" className="overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div key={item.roomId} initial={{ opacity: 0, x: 12, filter: "blur(2px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, x: -12, filter: "blur(2px)" }} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}>
           <p className="mt-2 text-[1.75rem] leading-tight font-medium tracking-[-0.03em] break-words">{item.tenant}</p>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
             <Badge asChild tone="plain"><Link href={`/kamar/${item.roomNumber}`}>Kamar {item.roomNumber}</Link></Badge>
@@ -75,12 +89,6 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
               <AnnualPayButton key={`pay-${item.roomId}`} label="Bayar" className={buttonVariants({ size: "sm" })}
                 target={{ roomId: item.roomId, roomNumber: item.roomNumber, tenantName: item.tenant, ...item.annual }} />
             )}
-            {items.length > 1 && (
-              <button type="button" onClick={() => setI((n) => n + 1)} aria-label="Penghuni berikutnya"
-                className={buttonVariants({ variant: "secondary", size: "icon" })}>
-                <IconChevronRight width={20} />
-              </button>
-            )}
           </div>
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
             <span className="text-xs text-ink-soft">{item.lapsedPromise ? "Janji baru?" : "Minta tunda?"}</span>
@@ -89,6 +97,8 @@ export function CollectCard({ items }: { items: CollectItem[] }) {
               current: item.lapsedPromise,
             }} label={item.lapsedPromise ? "Janji baru" : "Catat janji bayar"} />
           </div>
+        </motion.div>
+        </AnimatePresence>
         </div>
       )}
     </section>

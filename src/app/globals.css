@@ -96,6 +96,11 @@
 
   /* The only shadow in the system: floating panels (dropdowns, the notification list) over content. */
   --shadow-float: 0 12px 32px rgb(0 0 0 / 0.16);
+
+  /* Motion curves (Emil Kowalski's skills): a strong ease-out for UI, and the iOS sheet curve. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-timing-function: var(--ease-out);
 }
 
 /* clip (not hidden) stops sideways scroll on phones without making a scroll container,
@@ -117,6 +122,22 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Native-feel touch rules (mobile-native skill). Controls don't select text or open Safari's
+   long-press link preview (content like names and account numbers stays copyable); quick double
+   taps on controls don't zoom the page (pinch-zoom still works); and the installed app doesn't
+   rubber-band a white strip above the black header. */
+button, [role="button"], summary, nav a, .press {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+button, a, [role="button"], summary, label, input, select, textarea {
+  touch-action: manipulation;
+}
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+}
+
 /* Unlayered, so it outranks Tailwind's `outline-none`. Cobalt on white, white on the night band. */
 :focus-visible {
   outline: 2px solid var(--color-cobalt);
@@ -131,33 +152,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* Sheets (native <dialog>) slide up on phones and pop in from md up, on open only. */
-dialog.sheet[open] {
-  animation: sheet-up 200ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-dialog.sheet[open]::backdrop {
-  animation: sheet-fade 200ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-@media (min-width: 48rem) {
-  dialog.sheet[open] {
-    animation-name: sheet-pop;
-  }
-}
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
-}
-@keyframes sheet-pop {
-  from { opacity: 0; transform: scale(0.97); }
-}
-@keyframes sheet-fade {
-  from { opacity: 0; }
-}
 
 /* Page gutters that clear the notch/rounded corners once viewport-fit=cover is on. */
 @utility safe-gutter {
@@ -184,7 +186,7 @@ dialog.sheet[open]::backdrop {
 }
 /* Anything tappable that looks like a card gives a little when pressed. */
 @utility press {
-  @apply transition-transform duration-100 active:scale-[0.98];
+  @apply transition-transform duration-[120ms] active:scale-[0.98];
 }
 /* Small caption above a group of controls (where shadcn Label, which is a <label>, doesn't fit). */
 @utility label {
@@ -231,8 +233,13 @@ dialog.sheet[open]::backdrop {
   background-color: var(--color-white);
   color: var(--color-night);
 }
-:is(.band, .on-night) .bv-primary:hover {
-  background-color: var(--color-line);
+@media (hover: hover) and (pointer: fine) {
+  :is(.band, .on-night) .bv-primary:hover {
+    background-color: var(--color-line);
+  }
+  :is(.band, .on-night) .bv-secondary:hover {
+    background-color: var(--color-night-hover);
+  }
 }
 :is(.band, .on-night) .bv-primary:active {
   background-color: var(--color-faint);
@@ -242,14 +249,21 @@ dialog.sheet[open]::backdrop {
   color: var(--color-white);
   --tw-ring-color: transparent;
 }
-:is(.band, .on-night) .bv-secondary:hover {
-  background-color: var(--color-night-hover);
-}
 
 /* Rent bar: paid segments fill in room order on load. */
-.seg-fill { animation: seg-fill 260ms ease-out both; transform-origin: left; }
-@keyframes seg-fill { from { transform: scaleX(0); } }
+.seg-fill { animation: seg-fill 300ms var(--ease-out) both; }
+@keyframes seg-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+
+/* Border Beam (shadcn/border-beam.tsx): one ~2.4s lap, then rest, per cycle (duration set inline).
+   Hidden between laps and before the first one. */
+.border-beam { offset-distance: 0%; opacity: 0; animation-name: border-beam; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes border-beam {
+  0% { offset-distance: 0%; opacity: 1; }
+  28.6% { offset-distance: 100%; opacity: 1; }
+  28.7%, 100% { offset-distance: 100%; opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .seg-fill { animation: none !important; }
+  .border-beam { display: none; }
 }

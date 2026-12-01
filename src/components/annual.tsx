@@ -10,7 +10,7 @@ import { IconBanknote } from "./icons";
 import { runUndo, toast } from "./toast";
 import { buttonVariants } from "@/components/shadcn/button";
 import { Label } from "@/components/shadcn/label";
-import { celebrate } from "./motion";
+import { celebrate, preloadConfetti } from "./motion";
 
 export type AnnualTarget = {
   roomId: string;
@@ -31,7 +31,7 @@ export function AnnualPayButton({ target, className = buttonVariants({ size: "sm
   const t = target;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={className}
+      <button type="button" onClick={() => { void preloadConfetti(); setOpen(true); }} aria-haspopup="dialog" className={className}
         aria-label={`Catat bayar sewa tahunan kamar ${t.roomNumber}`}>
         <IconBanknote width={16} /> {label}
       </button>

@@ -10,7 +10,7 @@ import { IconBanknote } from "./icons";
 import { runUndo, toast } from "./toast";
 import { buttonVariants } from "@/components/shadcn/button";
 import { Label } from "@/components/shadcn/label";
-import { celebrate } from "./motion";
+import { celebrate, preloadConfetti } from "./motion";
 
 export type PartPayTarget = {
   incomeId: string;
@@ -30,7 +30,7 @@ export function PartPayButton({ target, className = buttonVariants({ variant: "s
   const rest = Math.max(0, t.rent - t.paid);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={className}
+      <button type="button" onClick={() => { void preloadConfetti(); setOpen(true); }} aria-haspopup="dialog" className={className}
         aria-label={`Catat bayar sebagian kamar ${t.roomNumber}`}>
         <IconBanknote width={16} /> {label}
       </button>
