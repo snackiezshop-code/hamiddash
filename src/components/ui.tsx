@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { RoomStatus } from "@/generated/prisma/enums";
-import { STATUS_LABEL, STATUS_TONE, TONE_CLASS, type Tone, waLink } from "@/lib/format";
+import { STATUS_LABEL, STATUS_TONE, TONE_CLASS, type Tone, rupiah, rupiahShort, waLink } from "@/lib/format";
 import { IconWhatsApp } from "./icons";
 
 export function StatusPill({ status }: { status: RoomStatus }) {
@@ -84,4 +84,22 @@ export function WaButton({ phone, text, label = "WhatsApp", iconOnly = false }: 
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-[4px] border-[1.5px] border-dashed border-ink/40 px-4 py-6 text-center text-sm text-ink-soft">{children}</p>;
+}
+
+// A headline rupiah figure: digits tight and tabular, "Rp" and the jt/rb suffix smaller and lighter
+// (DESIGN.md, money). `short` gives "Rp22,45 jt"; `signed` adds a "+" to positive amounts.
+// Screen readers get the plain text, since the visual split would otherwise read in pieces.
+export function Money({ value, short = false, signed = false, className = "" }: { value: number; short?: boolean; signed?: boolean; className?: string }) {
+  const text = (signed && value > 0 ? "+" : "") + (short ? rupiahShort(value) : rupiah(value));
+  const m = text.match(/^([+-]?)Rp(.*?)( jt| rb)?$/);
+  if (!m) return <span className={`money ${className}`}>{text}</span>;
+  const [, sign, digits, suffix] = m;
+  return (
+    <span className={`money ${className}`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {sign}<span className="money-unit mr-[0.1em]">Rp</span>{digits}{suffix && <span className="money-unit ml-[0.15em]">{suffix.trim()}</span>}
+      </span>
+    </span>
+  );
 }

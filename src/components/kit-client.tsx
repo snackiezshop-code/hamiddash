@@ -132,7 +132,7 @@ export function FormSheet({ open, onClose, title, submitLabel, action, children,
           <div className="mx-auto mb-3 h-1 w-10 bg-ink/25 md:hidden" aria-hidden />
           <SheetHeader titleId={titleId} title={title} onClose={onClose} right={canSubmit ? <SubmitCircle label={submitLabel} /> : undefined} />
           <div className="flex flex-col gap-4">{children}</div>
-          {error && <p role="alert" className="mt-4 rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+          {error && <p role="alert" className="mt-4 note note-blush text-sm font-semibold">{error}</p>}
           {canSubmit && <SubmitWide label={submitLabel} />}
         </form>
       )}
@@ -344,7 +344,7 @@ export function SegmentedLinks({ label, items }: { label: string; items: { href:
             <li key={it.href} className="flex-1">
               <Link href={it.href} scroll={false} aria-current={active ? "page" : undefined}
                 onClick={(e) => { if (!e.metaKey && !e.ctrlKey) setTap({ href: it.href, from: here }); }}
-                className={`flex min-h-10 items-center justify-center rounded-[2px] px-2 text-[0.68rem] font-semibold uppercase tracking-[0.06em] whitespace-nowrap transition-colors ${
+                className={`flex min-h-10 items-center justify-center rounded-[2px] px-2 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] whitespace-nowrap transition-colors ${
                   active ? "bg-navy text-white" : "text-ink-soft hover:text-ink"
                 }`}>
                 {it.label}

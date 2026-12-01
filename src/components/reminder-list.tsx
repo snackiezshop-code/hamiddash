@@ -154,7 +154,7 @@ function PaySheet({ item, open, onClose }: { item: ReminderItem; open: boolean; 
         <p className="-mt-2 text-xs text-ink-soft">
           Masuk ke {item.tag === INCOME_TAG ? "pemasukan lain" : "pengeluaran"} bulan ini{item.repeat !== "NONE" ? `, lalu pengingat pindah ke tanggal berikutnya` : ""}.
         </p>
-        {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+        {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
         <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
       </form>
     </Sheet>
@@ -195,7 +195,7 @@ function ReminderSheet({ item, rooms, onClose }: { item: ReminderItem | null; ro
               title: item.title, dueDate: dateInputValue(item.dueDate), repeat: item.repeat, remindBefore: item.remindBefore,
               amount: item.amount, category: item.category, tag: item.tag, roomId: item.roomId,
             }} />
-            {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+            {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
             <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan perubahan</SubmitButton>
           </form>
           <form action={deleteReminder} className="flex justify-center">

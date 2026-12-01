@@ -109,8 +109,8 @@ export const EXPENSE_META: Record<ExpenseCategory, CategoryMeta> = {
 };
 
 // Rent collected this month: one segment per room that owes rent (empty and broken rooms don't
-// count; yearly payers count as paid), inside an outlined bar. Paid segments are orange and fill in
-// room order on load.
+// count; yearly payers count as paid), inside an outlined bar. Paid segments are navy, like a paid
+// room tile (orange is kept for what is due now), and fill in room order on load.
 export function RentProgress({ rooms }: { rooms: { id: string; number: number; paid: boolean }[] }) {
   const paid = rooms.filter((r) => r.paid).length;
   return (
@@ -119,7 +119,7 @@ export function RentProgress({ rooms }: { rooms: { id: string; number: number; p
       className="flex h-3.5 gap-[2px] border-[1.5px] border-ink p-[2px]">
       {rooms.map((r, i) => (
         <span key={r.id} title={`Kamar ${r.number} · ${r.paid ? "lunas" : "belum bayar"}`}
-          className={`min-w-0 flex-1 ${r.paid ? "seg-fill bg-orange" : ""}`}
+          className={`min-w-0 flex-1 ${r.paid ? "seg-fill bg-navy" : ""}`}
           style={{ animationDelay: `${i * 40}ms` }} />
       ))}
     </div>

@@ -55,7 +55,7 @@ export function NotificationBell({ notifications }: { notifications: Notificatio
       >
         <IconBell width={20} height={20} />
         {count > 0 && (
-          <span className="num absolute -top-2 -right-2 grid h-[18px] min-w-[18px] place-items-center rounded-[3px] border border-ink bg-orange px-1 text-[10px] font-semibold text-white">
+          <span className="num absolute -top-2 -right-2 grid h-[18px] min-w-[18px] place-items-center rounded-[3px] border border-ink bg-orange px-1 text-[11px] font-semibold text-white">
             {count > 9 ? "9+" : count}
           </span>
         )}

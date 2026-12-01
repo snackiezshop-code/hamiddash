@@ -73,7 +73,7 @@ export function AnnualPayButton({ target, className = "btn-primary btn-sm", labe
               ? "Masuk ke Pemasukan lain bulan ini dan mengurangi sisanya."
               : "Masuk ke Pemasukan lain bulan ini. Kontrak otomatis diperpanjang 12 bulan; kalau dibayar sebagian, sisanya tetap ditagih."}
           </p>
-          {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+          {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
           <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">Simpan pembayaran</SubmitButton>
         </form>
       </Sheet>

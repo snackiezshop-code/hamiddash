@@ -15,7 +15,7 @@ import { PaidButton } from "./paid-button";
 import { PartPayButton } from "./part-pay";
 import { PromiseButton } from "./promise";
 import { useQuickAdd } from "./quick-add";
-import { StatusPill, WaButton } from "./ui";
+import { Money, StatusPill, WaButton } from "./ui";
 
 export type DrawerRoom = {
   id: string;
@@ -33,6 +33,7 @@ export type DrawerRoom = {
   history: { id: string; year: number; month: number; status: RoomStatus; amount: number }[];
   promise: { id: string; date: Date; text: string | null } | null; // open payment promise ("janji bayar") and its WhatsApp reminder
   annual: AnnualInfo | null; // yearly rent (status Tahunan), when its price and term end are filled in
+  due?: boolean; // rent due today or late (the Tagih sekarang rooms): the only owing rooms drawn orange
 };
 
 export type AnnualInfo = { rent: number; remaining: number; paid: number; partial: boolean; termLabel: string; termEnd: Date; dueDate: Date; daysUntilDue: number };
@@ -92,7 +93,7 @@ export function RoomRows({ rooms }: { rooms: DrawerRoom[] }) {
               aria-label={`Kamar ${r.number}${r.tenant ? `, ${r.tenant.name}` : ", tanpa penghuni"}, ${STATUS_LABEL[r.status]}. Buka kamar`}>
               <span aria-hidden
                 className={`num grid h-11 w-11 shrink-0 place-items-center rounded-[4px] border-[1.5px] border-ink text-base font-medium ${
-                  paid ? "bg-navy text-white" : r.status === "TUNDA_BAYAR" ? "bg-orange text-white" : "bg-card"}`}
+                  paid ? "bg-navy text-white" : r.status === "TUNDA_BAYAR" ? (r.due ? "bg-orange text-white" : "bg-blush text-blush-deep") : "bg-card"}`}
                 style={r.status === "RUSAK" ? { background: "repeating-linear-gradient(135deg, var(--color-card) 0 4px, var(--color-ink) 4px 5.5px)" } : undefined}>
                 <span className={r.status === "RUSAK" ? "bg-card px-0.5" : ""}>{r.number}</span>
               </span>
@@ -164,7 +165,7 @@ function RoomDrawer({ room, onClose }: { room: DrawerRoom | null; onClose: () =>
             <div className="card flex items-center gap-3 bg-blush">
               <div className="min-w-0 flex-1">
                 <p className="eyebrow text-blush-deep">{current.amount > 0 ? "Sisa bayar" : "Belum bayar"} · {periodLabel(current.year, current.month)}</p>
-                <p className="num mt-1 text-lg font-medium">{rupiah(Math.max(0, room.monthlyRent - current.amount))}</p>
+                <p className="mt-1 text-lg font-medium"><Money value={Math.max(0, room.monthlyRent - current.amount)} /></p>
                 {current.amount > 0 && <p className="num text-xs text-blush-deep">Sudah dibayar {rupiah(current.amount)} dari {rupiah(room.monthlyRent)}</p>}
               </div>
               {t && <WaButton iconOnly phone={t.phone} label={`Kirim ${room.promise ? "pengingat janji bayar" : "pengingat"} WhatsApp ke ${t.name}`}

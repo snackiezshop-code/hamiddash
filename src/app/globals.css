@@ -4,10 +4,10 @@
   /* Panel (2026-10 redesign): a cream desk of outlined cards with hard offset shadows.
      Navy carries the one number or action that matters; orange-red marks what needs doing now.
      Every text pairing below is checked for WCAG AA. */
-  --color-paper: #ECE7DD; /* page */
-  --color-card: #FAF8F3; /* card surface */
+  --color-paper: #F6F3EC; /* page (palette A, 2026-12: lighter cream) */
+  --color-card: #FFFFFF; /* card surface */
   --color-ink: #14171C; /* text, borders, shadows */
-  --color-ink-soft: #55524B; /* secondary text: 6.4:1 on card, 5.6:1 on paper */
+  --color-ink-soft: #55524B; /* secondary text: 7.8:1 on card, 7.0:1 on paper */
   --color-line: #CBC5BA; /* hairline dividers inside cards (no text) */
   --color-cream: #F1EDE5; /* subtle fill inside a card: inputs at rest, hover rows */
   --color-cream-2: #E6E0D5; /* pressed fill, empty segments */
@@ -15,7 +15,7 @@
   --color-navy: #1C2A3A; /* primary: white text 14:1 */
   --color-navy-hover: #263850;
   --color-orange: #D9390F; /* action-now fill: white text 4.6:1 */
-  --color-orange-text: #B8300C; /* orange as small text on card/paper: 5.7:1 */
+  --color-orange-text: #B8300C; /* orange as small text: 6.1:1 on card, 5.5:1 on paper */
 
   /* Status tints for chips and badges. Each "-deep" is the text on its tint:
      mint (paid) 11:1, blush (unpaid / late) 5.6:1, butter (today / soon) 6.9:1, peri (vacant / annual) 8.8:1. */
@@ -64,11 +64,15 @@
   --radius-card: 4px;
 }
 
+/* clip (not hidden) stops sideways scroll on phones without making a scroll container,
+   so the sticky header keeps working. */
 html {
   color-scheme: light;
+  overflow-x: clip;
 }
 
 body {
+  overflow-x: clip;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -143,20 +147,47 @@ dialog.sheet[open]::backdrop {
 }
 /* Status chip: a small outlined uppercase tag, like a stamped label. */
 @utility pill {
-  @apply inline-flex items-center gap-1 rounded-[3px] border-[1.5px] border-current px-1.5 py-0.5 text-[0.68rem] leading-tight font-semibold uppercase tracking-[0.08em] whitespace-nowrap;
+  @apply inline-flex items-center gap-1 rounded-[3px] border-[1.5px] border-current px-1.5 py-0.5 text-[0.6875rem] leading-tight font-semibold uppercase tracking-[0.08em] whitespace-nowrap;
 }
 @utility field {
   @apply w-full rounded-[4px] border-[1.5px] border-ink bg-card px-3.5 py-2.5 text-sm outline-none transition-shadow duration-100 focus:shadow-[3px_3px_0_var(--color-ink)];
 }
 @utility label {
-  @apply mb-1.5 block text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink-soft;
+  @apply mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-soft;
 }
 /* Section labels over a rule: small, uppercase, spaced. */
 @utility eyebrow {
-  @apply text-[0.68rem] leading-tight font-semibold uppercase tracking-[0.12em];
+  @apply text-[0.6875rem] leading-tight font-semibold uppercase tracking-[0.12em];
 }
 @utility h-display {
   @apply font-display font-medium tracking-[-0.02em];
+}
+
+/* Headline money (Stripe pattern, see DESIGN.md): tight tabular digits, with "Rp" and the jt/rb
+   suffix set smaller and lighter so the eye lands on the figure. Use through <Money>. */
+@utility money {
+  @apply tracking-[-0.02em] tabular-nums;
+}
+@utility money-unit {
+  @apply text-[0.6em] font-normal tracking-normal opacity-75;
+}
+
+/* Callout (PostHog pattern): a tinted note with a heavy rail on its left edge, no rounding.
+   Set the text size where it is used. Pair with one tone: note-butter (heads-up), note-blush (problem), note-mint, note-peri. */
+@utility note {
+  @apply border-l-4 px-3 py-2 leading-relaxed;
+}
+@utility note-butter {
+  @apply border-butter-deep bg-butter text-butter-deep;
+}
+@utility note-blush {
+  @apply border-blush-deep bg-blush text-blush-deep;
+}
+@utility note-mint {
+  @apply border-mint-deep bg-mint text-mint-deep;
+}
+@utility note-peri {
+  @apply border-peri-deep bg-peri text-peri-deep;
 }
 
 /* Toast: rises in from the bottom. */

@@ -13,8 +13,7 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
 
   return (
     <div className="card mt-6">
-      <p className="eyebrow text-orange-text">Terjadi kesalahan</p>
-      <h1 className="h-display mt-2 text-2xl">Halaman gagal dimuat</h1>
+      <h1 className="h-display text-2xl">Halaman gagal dimuat</h1>
       <p className="mt-2 text-sm text-ink-soft">
         Perubahan terakhirmu mungkin belum tersimpan. Coba lagi, lalu periksa hasilnya.
       </p>

@@ -116,7 +116,7 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
       <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)]">
         <p className="text-sm">{message[state]}</p>
         {!publicKey && state === "off" && (
-          <p className="mt-1 text-xs text-blush-deep">Peringatan push belum disiapkan di server (kunci VAPID belum ada).</p>
+          <p className="note note-blush mt-2 text-xs">Peringatan push belum disiapkan di server (kunci VAPID belum ada).</p>
         )}
         {note && <p className="mt-1 text-xs text-ink-soft" aria-live="polite">{note}</p>}
       </div>

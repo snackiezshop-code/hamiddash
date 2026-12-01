@@ -7,16 +7,20 @@ import { drawerRoomInclude, toDrawerRoom } from "@/lib/rooms";
 import { ensureCurrentPeriod } from "@/lib/cashbook";
 import { openPromises } from "@/lib/promises";
 import { annualStates } from "@/lib/annual";
+import { dueReminders } from "@/lib/reminders";
 
 export default async function RoomsPage() {
   await ensureCurrentPeriod();
-  const [rooms, promises, annual] = await Promise.all([
+  const [rooms, promises, annual, rent] = await Promise.all([
     db.room.findMany({ orderBy: { number: "asc" }, include: drawerRoomInclude }),
     openPromises(),
     annualStates(),
+    dueReminders(),
   ]);
   const potential = rooms.reduce((s, r) => s + r.monthlyRent, 0);
-  const drawerRooms = rooms.map((r) => toDrawerRoom(r, promises, annual));
+  // Rent due today or late: these rooms are drawn orange, other unpaid ones blush.
+  const due = new Set(rent.filter((r) => r.daysUntilDue <= 0).map((r) => r.roomNumber));
+  const drawerRooms = rooms.map((r) => ({ ...toDrawerRoom(r, promises, annual), due: due.has(r.number) }));
 
   return (
     <RoomDrawerProvider rooms={drawerRooms}>

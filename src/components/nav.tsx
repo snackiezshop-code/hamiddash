@@ -9,6 +9,7 @@ import { useQuickAdd } from "./quick-add";
 import { Sheet } from "./kit-client";
 import { SubmitButton } from "./forms";
 import { NotificationBell, type Notification } from "./notification-bell";
+import { HkMark } from "./logo";
 
 const PAGES = [
   { href: "/", label: "Ringkasan" },
@@ -47,8 +48,11 @@ export function AppHeader({ notifications, ...nav }: NavProps & { notifications:
   return (
     <header className="sticky top-0 z-40 border-b-[1.5px] border-ink bg-paper" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="relative mx-auto flex h-16 max-w-[560px] items-center justify-between gap-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-        {/* Wordmark placeholder until a final logo is chosen. */}
-        <Link href="/" className="flex min-h-11 items-center text-[0.95rem] font-bold tracking-[0.06em]">HAMIDKOST</Link>
+        {/* Same 44px card, border and shadow as the bell and menu buttons on the right. */}
+        <Link href="/" aria-label="HamidKost, ke Ringkasan"
+          className="press grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-card shadow-[2px_2px_0_var(--color-ink)] hover:bg-cream">
+          <HkMark variant="tile" className="h-full w-full" />
+        </Link>
         <div className="flex items-center gap-2.5">
           <NotificationBell notifications={notifications} />
           <button type="button" onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu} aria-label="Menu admin"

@@ -164,7 +164,7 @@ function ExpenseSheet({ expense, periodLabel, editable, onClose }: {
             <AmountInput id="exp-edit-amount" name="amount" defaultValue={e.amount} required
               pattern="[0-9.,\s]*[1-9][0-9.,\s]*" title="Isi jumlah lebih dari 0" className="field num" />
           </Field>
-          {error && <p role="alert" className="rounded-[4px] border-[1.5px] border-blush-deep bg-blush px-4 py-3 text-sm font-semibold text-blush-deep">{error}</p>}
+          {error && <p role="alert" className="note note-blush text-sm font-semibold">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setEditing(false)} className="btn-secondary flex-1">Batal</button>
             <SubmitButton className="btn-primary flex-1" pendingText="Menyimpan…">Simpan</SubmitButton>
