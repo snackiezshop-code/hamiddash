@@ -67,7 +67,7 @@ Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto oran
 
 ## Typography
 
-- **Space Grotesk only** (`--font-space`). Revolut's Aeonik Pro is not licensed here, so Space Grotesk is set tight on display sizes to match. Body has +0.01em tracking.
+- **Geist for all text** (`--font-geist`, chosen 2026-12-02 from Geist, Inter, Plus Jakarta Sans, Manrope and DM Sans), set tight on display sizes with tabular figures for rupiah. Body tracking is normal. **Space Grotesk only for the HamidKost. wordmark** (`font-wordmark`, in the header and on Login). The monthly PDF still sets Space Grotesk.
 - Scale: 13 / 16 / 17 / 20 / 24 / 28 / 32 / 40 px, plus display sizes on the band. **Body text is never below 16px.** 13px is for labels, badges and captions only.
 - **Sentence case everywhere.** No uppercase labels: `eyebrow` and `label` are 13px medium, sentence case, slightly tracked.
 
@@ -84,9 +84,13 @@ Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto oran
 ## Layout
 
 - **One column on every screen size**, `max-w-[560px]`, centred. No sidebar.
-- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle with the **HamidKost.** wordmark beside it (set like the Login title; together they link to Ringkasan). On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
+- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle with the **HamidKost.** wordmark beside it (set like the Login title; together they link to Ringkasan). The wordmark is Magic UI Morphing Text: it rests 9s, then melts into "Mujair 12." for 2.5s and back. Login does the same at 4s and 2s. On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
 - **The band** (`band` utility) runs full-bleed from inside the column: `margin-inline: calc(50% - 50vw)` with matching padding. Each screen's first element is a band with `-mt-5`, so it joins the header. `PageHeader` renders it, with an optional `back` link row. Ringkasan draws its own.
-- **Page tabs** at the end of each page: a grey pill rail (`bg-card`). The current page is the black pill. Order: Ringkasan, Pengingat, Kamar, Buku kas. **No fixed bottom bar** (it breaks in iOS Safari).
+- **Page dock** at the end of each page (Magic UI Dock, since 2026-12-02): icons in a grey pill (`bg-card`), in the order Ringkasan (House), Pengingat (AlarmClock), Kamar (DoorOpen), Buku kas (Wallet).
+  - The current page is the black circle.
+  - With a mouse the icons swell from 48 to 64px as the pointer passes, and the name shows as a tooltip. On touch they shrink a little when pressed.
+  - The name is the link's accessible name.
+  - **No fixed bottom bar** (it breaks in iOS Safari).
 - Spacing on Tailwind's 4px scale. Card padding `p-4`. Tap targets are at least 44px. Buttons are 48px, inputs 56px.
 
 ## Elevation & Depth
@@ -154,7 +158,7 @@ Since 2026-12-01 the base components are shadcn/ui (Radix underneath; the sheet 
 - `ui.tsx`: `PageHeader` (band, with `back`, eyebrow, title, subtitle, actions), `StatCard`, `Section`, `StatusPill`, `WaButton` (orange pill or circle), `Empty`, `Money`.
 - `kit.tsx`: `ListRow`, `Avatar`, `IconBadge` (round tinted), `CountPill`, `Chevron`, `RentProgress` (black segments on a white pill track).
 - `nav.tsx`: `AppHeader`, `PageTabs`. The header circles (logo, bell, AD) are hand-made for the band.
-- `icons.tsx`: the app's icon names mapped to Lucide (24px, 2px round strokes, `currentColor`). It translates `width`/`height` to Lucide's `size`. WhatsApp is drawn here in the same stroke style because Lucide has no brand icons. No emoji as icons.
+- `icons.tsx`: the app's icon names mapped to Lucide (24px, 2px round strokes, `currentColor`). It translates `width`/`height` to Lucide's `size`. WhatsApp is Lucide's MessageCircle (the chat bubble shown for it in the Lucide pack the Admin picked), because Lucide has no brand icons. No emoji as icons.
 
 ### Utilities (`globals.css`)
 - `band`: full-bleed night band. `night-card`: raised card on the band.
@@ -169,7 +173,7 @@ Since 2026-12-01 the base components are shadcn/ui (Radix underneath; the sheet 
 - **Money:** headline rupiah figures use `<Money value short? signed?>`. The digits are tight and tabular, with "Rp" and "jt"/"rb" at 0.6em and 75% opacity. Screen readers get the plain string. Amounts inside a sentence or a row stay plain `rupiah()` with `.num`.
 - **Hero (Ringkasan):** on the band are the greeting, a raised card with the unpaid count, the cobalt "Tagih sekarang" card, a raised "Pengingat telat" card, then one white pill. The pill reads "Tagih n kamar sekarang", which jumps to the collect card, or "Buka buku kas".
 - **Timeline:** Ringkasan's "Berikutnya". The date sits on a left rail, with round nodes on a 2px `line` rail. Items on the same day show their date once. The node is orange when due or late, otherwise a white ring.
-- **Pill rails:** page tabs and `SegmentedLinks`. The selected item is the black pill.
+- **Pill rails:** `SegmentedLinks`. The selected item is the black pill.
 
 ### Logo
 "Grid 16 kamar" (chosen 2026-12-01 from five options made with the `design` skill). It has sixteen rounded cells, one per room of Kost Mujair 12:
@@ -214,7 +218,9 @@ The Admin set aside this file's old "no decoration / no count-up" rules for Magi
   - Once per app session (`introKey`).
   - Hero at 0ms (320ms, 4px blur), then CTA 50, money 90, rent 120 and collect 140ms (240–260ms, no blur). All on `--ease-out`.
   - Everything has settled by about 400ms.
-- **Border Beam:** pure CSS (`.border-beam` keyframes). One ~2.4s lap every 8.4s, starting 1s after load, on the cobalt "Tagih sekarang" card while rent is due.
+- **Shine Border:** on the cobalt "Tagih sekarang" card while rent is due (replaced Border Beam on 2026-12-02 at the Admin's request).
+  - A white and orange glow drifts around the 2px edge in a 10s loop.
+  - Pure CSS (`.shine-border` keyframes on `background-position`), hidden under Reduce Motion.
 - **Rent gauge and bar:**
   - The gauge fills 600ms after a 120ms delay, in step with its card.
   - The bar segments wipe in with `clip-path` and a shrinking stagger, once per session. A room paid later fills at once.
@@ -222,6 +228,14 @@ The Admin set aside this file's old "no decoration / no count-up" rules for Magi
 - **Confetti** (`celebrate()`): two 45-particle bursts from the lower corners, so the toast's Batalkan stays clear. It runs on a worker canvas and is preloaded by `preloadConfetti()` on the tap that leads to it. Off under Reduce Motion.
 - **CollectCard:** the → sits in the header. The tenant slides across in 200ms when it changes (`AnimatePresence mode="popLayout"`).
 - **Dependencies:** `motion`, `canvas-confetti`, `@base-ui/react`. When adding Magic UI parts, refuse the CLI's offer to overwrite `button.tsx`, and remove the `cn` npm package if it sneaks in again.
+
+- **Bento Grid** (Ringkasan, `shadcn/bento-grid.tsx`):
+  - Every number card follows Magic UI's layout: icon, arrow, value, name, description, with each card a single link.
+  - On the band, "Kamar belum bayar" is the tall card, "Tagih sekarang" is cobalt with the Shine Border, and "Pengingat telat" is night. Saldo kas and Masih ditunggu are grey cards on white.
+  - With a mouse, hovering lifts the text, shrinks the icon and slides the call to action up.
+- **Typing Animation:** "Selamat pagi, Admin." types at 42ms per letter after 180ms, once per session (`TypedHeading`). A hidden copy holds the size, and the caret disappears when it finishes.
+- **Light Rays** (Magic UI, replaced Dither 2026-12-02): eight soft cobalt beams hang from the header behind the Ringkasan band, each fading and swaying on a ~12s cycle over two faint glows. The rays come from a seeded generator, so the server and the browser draw them the same. Under Reduce Motion only the glows remain.
+- **Animated Circular Progress Bar:** the 96px gauge that leads the "Sewa masuk" card, which is now one link to the rent tab.
 
 ### Rules
 - **Curves are tokens in `@theme`:**

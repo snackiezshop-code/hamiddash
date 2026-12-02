@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { MotionConfig } from "motion/react";
+import { MotionConfig, useReducedMotion } from "motion/react";
+import { TypingAnimation } from "./shadcn/typing-animation";
 import { AnimatedCircularProgressBar } from "./shadcn/animated-circular-progress-bar";
 import { NumberTicker } from "./shadcn/number-ticker";
 
@@ -23,6 +24,26 @@ export function Tick({ value, memoKey, delay, className }: { value: number; memo
       <span className="sr-only">{value}</span>
       <NumberTicker aria-hidden value={value} memoKey={memoKey} delay={delay} className={className} />
     </>
+  );
+}
+
+// A heading typed out letter by letter (Magic UI Typing Animation), once per app session. Later
+// visits, and Reduce Motion, show it whole. A hidden copy holds the final size, so nothing below
+// moves while it types. Screen readers get the text at once. Line breaks are written as "\n".
+let typedPlayed = false;
+export function TypedHeading({ text, className }: { text: string; className?: string }) {
+  const reduce = useReducedMotion();
+  const [play] = useState(() => !typedPlayed);
+  useEffect(() => { typedPlayed = true; }, []);
+  return (
+    <h1 className={`grid whitespace-pre-line ${className ?? ""}`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="invisible [grid-area:1/1]">{text}</span>
+      {play ? (
+        <TypingAnimation aria-hidden startOnView={false} duration={reduce ? 1 : 42} delay={reduce ? 0 : 180}
+          className="[grid-area:1/1] leading-[inherit] tracking-[inherit]">{text}</TypingAnimation>
+      ) : <span aria-hidden className="[grid-area:1/1]">{text}</span>}
+    </h1>
   );
 }
 

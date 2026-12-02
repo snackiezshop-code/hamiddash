@@ -4,18 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { logout } from "@/app/actions";
-import { IconChevronRight, IconLogout } from "./icons";
+import { IconAlarmClock, IconChevronRight, IconDoor, IconHome, IconLogout, IconWallet, type AppIcon } from "./icons";
+import { Dock, DockIcon } from "./shadcn/dock";
+import { MorphingText } from "./shadcn/morphing-text";
 import { useQuickAdd } from "./quick-add";
 import { Sheet, handoffSheets } from "./kit-client";
 import { SubmitButton } from "./forms";
 import { NotificationBell, type Notification } from "./notification-bell";
 import { HkMark } from "./logo";
 
-const PAGES = [
-  { href: "/", label: "Ringkasan" },
-  { href: "/pengingat", label: "Pengingat" },
-  { href: "/kamar", label: "Kamar" },
-  { href: "/kas", label: "Buku kas" },
+const PAGES: { href: string; label: string; icon: AppIcon }[] = [
+  { href: "/", label: "Ringkasan", icon: IconHome },
+  { href: "/pengingat", label: "Pengingat", icon: IconAlarmClock },
+  { href: "/kamar", label: "Kamar", icon: IconDoor },
+  { href: "/kas", label: "Buku kas", icon: IconWallet },
 ];
 const SETTINGS = { href: "/pengaturan", label: "Pengaturan" };
 
@@ -42,6 +44,9 @@ function useNavHighlight() {
   };
 }
 
+// The wordmark rests as HamidKost. and now and then melts into the kos's name and back.
+const WORDMARK = ["HamidKost.", "Mujair 12."];
+
 // The bar on top of every page. Not fixed to the bottom: Safari's address bar lives there.
 export function AppHeader({ notifications, ...nav }: NavProps & { notifications: Notification[] }) {
   const [menu, setMenu] = useState(false);
@@ -54,7 +59,7 @@ export function AppHeader({ notifications, ...nav }: NavProps & { notifications:
           <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-night-raised text-white group-hover:bg-night-hover group-active:bg-night-hover">
             <HkMark className="h-full w-full" />
           </span>
-          <span aria-hidden className="h-display truncate text-[1.375rem] leading-none">HamidKost.</span>
+          <MorphingText texts={WORDMARK} hold={[9, 2.5]} className="font-wordmark font-medium tracking-[-0.035em] text-[1.375rem] leading-none" />
         </Link>
         <div className="flex items-center gap-2.5">
           <NotificationBell notifications={notifications} />
@@ -135,19 +140,31 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
   );
 }
 
-// Page-end tabs, the same four pages as the menu (Pengingat second: it's checked most after Ringkasan). They sit after the content, not fixed.
+// Page-end dock (Magic UI Dock): the same four pages as the menu as icons (Pengingat second: it's
+// checked most after Ringkasan). With a mouse the icons swell as it passes; the current page is the
+// black circle. The name shows as a tooltip on hover and is the link's accessible name. It sits after
+// the content, not fixed: Safari's address bar lives at the bottom.
 export function PageTabs({ cashHref }: { cashHref: string }) {
   const { isOn, onTap } = useNavHighlight();
   return (
-    // A pill rail (Revolut sub-nav): the current page is the black pill.
-    <nav aria-label="Pindah halaman" className="mt-10 grid grid-cols-4 gap-1 rounded-full bg-card p-1">
-      {withTo(cashHref).map((p) => (
-        <Link key={p.href} href={p.to} aria-current={isOn(p.href) ? "page" : undefined} onClick={onTap(p.href)}
-          className={`flex min-h-12 items-center justify-center rounded-full px-1 text-center text-[0.8125rem] font-medium transition-colors ${
-            isOn(p.href) ? "bg-navy text-white" : "text-ink-soft hover:text-ink active:bg-cream-2"}`}>
-          {p.label}
-        </Link>
-      ))}
+    <nav aria-label="Pindah halaman" className="mt-10 flex justify-center pt-4">
+      <Dock iconSize={48} iconMagnification={64} iconDistance={130}>
+        {withTo(cashHref).map((p) => {
+          const on = isOn(p.href);
+          return (
+            <DockIcon key={p.href} className={on ? "bg-navy text-white" : "text-ink-soft"}>
+              <Link href={p.to} aria-label={p.label} aria-current={on ? "page" : undefined} onClick={onTap(p.href)}
+                className={`peer grid size-full place-items-center rounded-full transition-[background-color,color,scale] duration-[120ms] active:scale-90 ${
+                  on ? "" : "hover:bg-cream hover:text-ink active:bg-cream-2"}`}>
+                <p.icon width={22} />
+              </Link>
+              <span aria-hidden className="pointer-events-none absolute -top-9 hidden rounded-full bg-night px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-150 pointer-fine:block pointer-fine:peer-hover:opacity-100">
+                {p.label}
+              </span>
+            </DockIcon>
+          );
+        })}
+      </Dock>
     </nav>
   );
 }
