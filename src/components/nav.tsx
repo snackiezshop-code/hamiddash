@@ -140,22 +140,26 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
   );
 }
 
-// Page-end dock (Magic UI Dock): the same four pages as the menu as icons (Pengingat second: it's
-// checked most after Ringkasan). With a mouse the icons swell as it passes; the current page is the
-// black circle. The name shows as a tooltip on hover and is the link's accessible name. It sits after
-// the content, not fixed: Safari's address bar lives at the bottom.
+// Floating dock (Magic UI Dock): the same four pages as the menu as icons, in a black pill that
+// floats at the bottom of the screen above Safari's toolbar and the home indicator (the Admin's
+// choice, 2026-12-02; it used to sit after the content). Pengingat is second because it's checked
+// most after Ringkasan. The current page is the white circle. With a mouse the icons swell as it
+// passes. The name shows as a tooltip on hover and is the link's accessible name. Toasts sit above
+// it, and the page leaves room at the bottom so the last row is never hidden.
 export function PageTabs({ cashHref }: { cashHref: string }) {
   const { isOn, onTap } = useNavHighlight();
   return (
-    <nav aria-label="Pindah halaman" className="mt-10 flex justify-center pt-4">
-      <Dock iconSize={48} iconMagnification={64} iconDistance={130}>
+    <nav aria-label="Pindah halaman"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">
+      <Dock iconSize={48} iconMagnification={64} iconDistance={130}
+        className="pointer-events-auto bg-night/90 shadow-float backdrop-blur-md backdrop-saturate-150">
         {withTo(cashHref).map((p) => {
           const on = isOn(p.href);
           return (
-            <DockIcon key={p.href} className={on ? "bg-navy text-white" : "text-ink-soft"}>
+            <DockIcon key={p.href} className={on ? "bg-white text-night" : "text-white/72"}>
               <Link href={p.to} aria-label={p.label} aria-current={on ? "page" : undefined} onClick={onTap(p.href)}
                 className={`peer grid size-full place-items-center rounded-full transition-[background-color,color,scale] duration-[120ms] active:scale-90 ${
-                  on ? "" : "hover:bg-cream hover:text-ink active:bg-cream-2"}`}>
+                  on ? "" : "hover:bg-night-hover hover:text-white active:bg-night-hover"}`}>
                 <p.icon width={22} />
               </Link>
               <span aria-hidden className="pointer-events-none absolute -top-9 hidden rounded-full bg-night px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-150 pointer-fine:block pointer-fine:peer-hover:opacity-100">

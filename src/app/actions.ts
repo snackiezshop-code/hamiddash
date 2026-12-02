@@ -12,7 +12,7 @@ import { dueReminders } from "@/lib/reminders";
 import {
   CATEGORY_OPTIONS, STATUS_OPTIONS, formatDate, isFuturePeriod, parseAmount, periodLabel, periodSlug, properName, thanksText, todayJakarta, waLink,
 } from "@/lib/format";
-import { INCOME_TAG, PROMISE_TAG, REMIND_OPTIONS, REPEAT_OPTIONS, isTwiceMonthly, nextDueDate } from "@/lib/reminder-items";
+import { INCOME_TAG, PROMISE_TAG, REMIND_OPTIONS, REPEAT_OPTIONS, capTwicePerMonth, isTwiceMonthly, nextDueDate } from "@/lib/reminder-items";
 import { addMonths, annualStates } from "@/lib/annual";
 import type { ExpenseCategory, Repeat, RoomStatus } from "@/generated/prisma/enums";
 
@@ -606,12 +606,21 @@ export async function completeReminder(_prev: string | null | undefined, form: F
   const period = paid ? await db.cashPeriod.findUnique({ where: { year_month: { year, month } } }) : null;
   if (paid && !period) return `Mulai buku kas ${periodLabel(year, month)} dulu.`;
 
+  const repeating = r.repeat !== "NONE" && r.dueDate;
+  let nextDue = repeating ? nextDueDate(r.dueDate!, r.repeat) : null;
+  if (nextDue && isTwiceMonthly(r)) {
+    // Cleaning service: at most two payments in one month's cash book (isTwiceMonthly).
+    const y = nextDue.getUTCFullYear();
+    const m = nextDue.getUTCMonth() + 1;
+    const recorded = await db.expense.count({ where: { category: "CLEANING_SERVICE", period: { year: y, month: m } } });
+    nextDue = capTwicePerMonth(nextDue, recorded + (paid && y === year && m === month ? 1 : 0));
+  }
+
   const done = await db.$transaction(async (tx) => {
     // Claim the reminder first: only one of two simultaneous taps gets past this.
-    const repeating = r.repeat !== "NONE" && r.dueDate;
     const claimed = await tx.reminder.updateMany({
       where: { id: r.id, isDone: false, dueDate: r.dueDate },
-      data: repeating ? { dueDate: nextDueDate(r.dueDate!, r.repeat, { twicePerMonth: isTwiceMonthly(r) }), doneAt: new Date() } : { isDone: true, doneAt: new Date() },
+      data: nextDue ? { dueDate: nextDue, doneAt: new Date() } : { isDone: true, doneAt: new Date() },
     });
     if (claimed.count === 0) return false;
     if (paid && period) {
