@@ -48,12 +48,13 @@
   /* Off-state switch track: 3.9:1 against its white knob. */
   --color-track: #7A838B;
 
-  /* Space Grotesk everywhere, set tight on display sizes (Revolut's Aeonik is not licensed here)
-     with tabular figures for rupiah columns. */
-  --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-space), ui-sans-serif, system-ui, sans-serif;
-  --font-greeting: var(--font-space), ui-sans-serif, system-ui, sans-serif;
+  /* Geist everywhere, set tight on display sizes (Revolut's Aeonik is not licensed here), with
+     tabular figures for rupiah columns. Space Grotesk only for the HamidKost. wordmark. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-greeting: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-space), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale: 13 / 16 / 17 / 20 / 24 / 28 / 32 / 40 — body text never below 16px */
   --text-xs: 0.8125rem;
@@ -115,7 +116,6 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  letter-spacing: 0.01em;
 }
 
 .num {
@@ -254,16 +254,19 @@ button, a, [role="button"], summary, label, input, select, textarea {
 .seg-fill { animation: seg-fill 300ms var(--ease-out) both; }
 @keyframes seg-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 
-/* Border Beam (shadcn/border-beam.tsx): one ~2.4s lap, then rest, per cycle (duration set inline).
-   Hidden between laps and before the first one. */
-.border-beam { offset-distance: 0%; opacity: 0; animation-name: border-beam; animation-timing-function: linear; animation-iteration-count: infinite; }
-@keyframes border-beam {
-  0% { offset-distance: 0%; opacity: 1; }
-  28.6% { offset-distance: 100%; opacity: 1; }
-  28.7%, 100% { offset-distance: 100%; opacity: 0; }
+/* Typing Animation's caret (shadcn/typing-animation.tsx). */
+@keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@utility animate-blink-cursor { animation: blink-cursor 1.2s step-end infinite; }
+
+/* Shine Border (shadcn/shine-border.tsx): the oversized gradient drifts corner to corner and back
+   (duration set inline). */
+.shine-border { animation-name: shine-border; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes shine-border {
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .seg-fill { animation: none !important; }
-  .border-beam { display: none; }
+  .shine-border { display: none; }
 }

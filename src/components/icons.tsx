@@ -1,7 +1,7 @@
 import type { JSX, SVGProps } from "react";
 import {
-  AlarmClock, Banknote, BedDouble, Bell, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight,
-  ClipboardList, Coins, Copy, DoorOpen, Download, Ellipsis, FileText, House, LogOut, Menu, Pencil,
+  AlarmClock, ArrowRight, Banknote, BedDouble, Bell, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight,
+  ClipboardList, Coins, Copy, MessageCircle, DoorOpen, Download, Ellipsis, FileText, House, LogOut, Menu, Pencil,
   PersonStanding, Plus, Receipt, Search, Settings, Sparkles, SprayCan, StickyNote, ToolCase, Trash2,
   Undo2, User, UserPlus, Wallet, Waves, Wifi, Wrench, X, Zap, type LucideIcon,
 } from "lucide-react";
@@ -9,7 +9,7 @@ import {
 // The app's icons, from Lucide (lucide-react, chosen 2026-12-01; shadcn's own set): 24px grid, 2px
 // round strokes. Every screen imports these names, so swapping the set happens only here. Each icon
 // is chosen for what it labels (Zap = electricity bill, Waves = water bill), not as decoration.
-// Lucide has no brand icons, so WhatsApp is drawn here in the same stroke style.
+// Lucide has no brand icons, so WhatsApp uses its chat bubble (MessageCircle).
 type P = Omit<SVGProps<SVGSVGElement>, "ref">;
 export type AppIcon = (props: P) => JSX.Element;
 
@@ -38,6 +38,7 @@ export const IconEdit = lucide("Edit", Pencil);
 export const IconUndo = lucide("Undo", Undo2);
 export const IconChevronLeft = lucide("ChevronLeft", ChevronLeft);
 export const IconChevronRight = lucide("ChevronRight", ChevronRight);
+export const IconArrowRight = lucide("ArrowRight", ArrowRight);
 export const IconChevronDown = lucide("ChevronDown", ChevronDown);
 export const IconDownload = lucide("Download", Download);
 export const IconCalendar = lucide("Calendar", Calendar);
@@ -62,14 +63,6 @@ export const IconMore = lucide("More", Ellipsis);
 export const IconClipboard = lucide("Clipboard", ClipboardList);
 export const IconStickyNote = lucide("StickyNote", StickyNote);
 
-// WhatsApp: the speech bubble with the handset, in Lucide's stroke style.
-export function IconWhatsApp({ width, height, strokeWidth, ...rest }: P) {
-  const size = width ?? height ?? 24;
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth ?? 2}
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden {...rest}>
-      <path d="M3.5 20.5l1.3-3.9A8.5 8.5 0 1 1 8.1 19.6z" />
-      <path d="M9 9.2c.3 2.6 2.5 5 5.6 5.6l1.1-1.6-2.1-1-1 .8c-1-.5-1.8-1.3-2.4-2.4l.8-1-1-2.1z" />
-    </svg>
-  );
-}
+// WhatsApp: Lucide's MessageCircle, as shown for WhatsApp in the Lucide pack the Admin picked
+// (2026-12-01). Lucide has no brand logos, so the chat bubble stands in, in the same 2px stroke.
+export const IconWhatsApp = lucide("WhatsApp", MessageCircle);

@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Geist, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-// Space Grotesk for everything: squared grotesk shapes that suit the outlined-card look, with
-// tabular figures for rupiah columns.
-const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+// Geist for all text (chosen 2026-12-02 from five shadcn-friendly options): neutral and tight
+// like Revolut's type, with crisp tabular figures for rupiah. Space Grotesk is kept only for the
+// HamidKost. wordmark (the `font-wordmark` utility).
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin"], weight: ["500"] });
 
 export const metadata: Metadata = {
   title: "HamidKost",
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${space.variable} h-full antialiased`}>
+    <html lang="id" className={`${geist.variable} ${space.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

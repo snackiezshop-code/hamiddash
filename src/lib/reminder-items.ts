@@ -19,9 +19,14 @@ export const REPEAT_LABEL: Record<Repeat, string> = {
   NONE: "Sekali",
   WEEKLY: "Tiap minggu",
   BIWEEKLY: "Tiap 2 minggu",
+  // isTwiceMonthly reminders show "2× sebulan" instead (see repeatLabel).
   MONTHLY: "Tiap bulan",
   YEARLY: "Tiap tahun",
 };
+
+export function repeatLabel(r: { repeat: Repeat; category?: string | null }) {
+  return isTwiceMonthly(r) ? "2× sebulan" : REPEAT_LABEL[r.repeat];
+}
 
 // Each reminder picks how many days ahead its push alert fires (remindBefore); it also fires on the
 // day, and once late, the day after and then every 3 days (the rent rhythm, isOverdueAlertDay).
@@ -33,12 +38,25 @@ export function remindLabel(days: number) {
   return `${days} hari sebelumnya`;
 }
 
+// The cleaning service is paid only twice per calendar month, about two weeks apart (the Admin's
+// rule, 2026-12-02). Every 14 days would put a third payment in a month whenever the first falls on
+// the 1st to 3rd. That third one moves to the 1st of the next month instead (15 to 17 days after the
+// second), so the rhythm settles on the 1st and 15th.
+export function isTwiceMonthly(r: { repeat: Repeat; category?: string | null }) {
+  return r.repeat === "BIWEEKLY" && r.category === "CLEANING_SERVICE";
+}
+
 // The next due date after `due` for a repeating reminder. Monthly and yearly keep the day of the
 // month where they can and clamp to short months (31 Jan → 28 Feb).
-export function nextDueDate(due: Date, repeat: Repeat) {
+export function nextDueDate(due: Date, repeat: Repeat, opts?: { twicePerMonth?: boolean }) {
   const DAY = 24 * 60 * 60 * 1000;
   if (repeat === "WEEKLY") return new Date(due.getTime() + 7 * DAY);
-  if (repeat === "BIWEEKLY") return new Date(due.getTime() + 14 * DAY);
+  if (repeat === "BIWEEKLY") {
+    const next = new Date(due.getTime() + 14 * DAY);
+    const twoBack = new Date(next.getTime() - 28 * DAY);
+    const third = twoBack.getUTCFullYear() === next.getUTCFullYear() && twoBack.getUTCMonth() === next.getUTCMonth();
+    return opts?.twicePerMonth && third ? new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 1)) : next;
+  }
   const months = repeat === "MONTHLY" ? 1 : repeat === "YEARLY" ? 12 : 0;
   if (!months) return due;
   const y = due.getUTCFullYear();

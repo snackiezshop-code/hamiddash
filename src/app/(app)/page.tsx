@@ -12,16 +12,18 @@ import { annualStates } from "@/lib/annual";
 import { AnnualPayButton } from "@/components/annual";
 import { PromiseButton } from "@/components/promise";
 import { startPeriod } from "@/app/actions";
-import { RentGauge, RentProgress, Tick } from "@/components/motion";
+import { RentGauge, RentProgress, Tick, TypedHeading } from "@/components/motion";
+import { BentoCard, BentoGrid } from "@/components/shadcn/bento-grid";
+import { LightRays } from "@/components/shadcn/light-rays";
 import { BlurFade } from "@/components/shadcn/blur-fade";
-import { BorderBeam } from "@/components/shadcn/border-beam";
+import { ShineBorder } from "@/components/shadcn/shine-border";
 import { SubmitButton } from "@/components/forms";
 import { TransferToggle } from "@/components/transfer-toggle";
 import { RoomDrawerProvider, RoomLink } from "@/components/room-drawer";
 import { CollectCard, type CollectItem } from "@/components/collect-card";
 import { PaidButton } from "@/components/paid-button";
 import { Money, WaButton } from "@/components/ui";
-import { IconCheck, IconChevronRight } from "@/components/icons";
+import { IconAlarmClock, IconBanknote, IconCheck, IconChevronRight, IconDoor, IconReceipt, IconWallet } from "@/components/icons";
 import { buttonVariants } from "@/components/shadcn/button";
 
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -114,28 +116,30 @@ export default async function DashboardPage() {
     <RoomDrawerProvider rooms={rooms.map((r) => toDrawerRoom(r, promises, annual))}>
       {/* The night band: greeting and the numbers that matter, ending on one white pill. Cobalt marks the
           one card to act on (Tagih sekarang); everything else is raised black. */}
-      <section className="band -mt-5 mb-6 pt-3 pb-7" aria-label="Ringkasan bulan ini">
+      <section className="band relative isolate -mt-5 mb-6 overflow-hidden pt-3 pb-7" aria-label="Ringkasan bulan ini">
+        {/* Magic UI Light Rays: soft cobalt beams hanging from the header that fade and sway behind
+            the band. Under Reduce Motion only the still glow remains. */}
+        <LightRays className="-z-10" color="rgba(128, 134, 255, 0.95)" count={8} blur={28} speed={12} length="95%" />
         <p className="eyebrow text-white/72">{HARI[now.getUTCDay()]} / {now.getUTCDate()} {MONTHS_SHORT[now.getUTCMonth()]}</p>
-        <h1 className="h-display mt-2 text-[2.5rem] leading-[0.95]">Selamat {greeting},<br />Admin.</h1>
+        <TypedHeading text={`Selamat ${greeting},\nAdmin.`} className="h-display mt-2 text-[2.5rem] leading-[0.95]" />
 
         {latest && summary && (
           <>
-            <BlurFade introKey="home-hero" duration={0.32} offset={8} blur="4px" className="mt-6 grid grid-cols-[minmax(0,1fr)_6.75rem] gap-3">
-              <Link href={`/kas/${slug}?tab=rent`} className="night-card press flex min-h-[10.5rem] flex-col justify-between hover:bg-night-hover active:bg-night-hover">
-                <span className="num text-[4.75rem] leading-[0.85] font-medium tracking-[-0.05em]"><Tick value={unpaid.length} memoKey="home-unpaid" /></span>
-                <span className="eyebrow text-white/72">{unpaid.length ? "Kamar belum bayar" : "Semua kamar lunas"}</span>
-              </Link>
-              <div className="flex flex-col gap-3">
-                <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[20px] bg-cobalt p-3 text-white">
-                  <span className="num text-[1.65rem] leading-none font-medium tracking-[-0.03em]"><Tick value={collect.length} memoKey="home-collect" /></span>
-                  <span className="eyebrow">Tagih sekarang</span>
-                  {collect.length > 0 && <BorderBeam size={60} pathRadius={20} borderWidth={2} colorFrom="#FFFFFF" colorTo="var(--color-orange)" />}
-                </div>
-                <Link href="/pengingat" className="night-card press flex flex-1 flex-col justify-between p-3 hover:bg-night-hover active:bg-night-hover">
-                  <span className={`num text-[1.65rem] leading-none font-medium tracking-[-0.03em] ${lateCount ? "text-orange-night" : ""}`}><Tick value={lateCount} memoKey="home-late" /></span>
-                  <span className="eyebrow text-white/72">Pengingat telat</span>
-                </Link>
-              </div>
+            {/* Bento (Magic UI): the count to act on is the tall card; to act now is cobalt. */}
+            <BlurFade introKey="home-hero" duration={0.32} offset={8} blur="4px">
+              <BentoGrid className="mt-6 auto-rows-[minmax(7.5rem,auto)]">
+                <BentoCard tone="night" className="row-span-2" href={`/kas/${slug}?tab=rent`} Icon={IconDoor} cta="Lihat sewa"
+                  name={unpaid.length ? "Kamar belum bayar" : "Semua kamar lunas"} description={`dari ${rentRooms.length} kamar bulanan`}>
+                  <span className="num text-[4.75rem] leading-[0.85] font-medium tracking-[-0.05em]"><Tick value={unpaid.length} memoKey="home-unpaid" /></span>
+                </BentoCard>
+                <BentoCard tone="cobalt" href="#collect-title" Icon={IconBanknote} cta="Tagih" name="Tagih sekarang"
+                  background={collect.length > 0 ? <ShineBorder borderWidth={2} duration={10} shineColor={["#FFFFFF", "var(--color-orange)"]} /> : undefined}>
+                  <span className="num text-[1.85rem] leading-none font-medium tracking-[-0.03em]"><Tick value={collect.length} memoKey="home-collect" /></span>
+                </BentoCard>
+                <BentoCard tone="night" href="/pengingat" Icon={IconAlarmClock} cta="Buka" name="Pengingat telat">
+                  <span className={`num text-[1.85rem] leading-none font-medium tracking-[-0.03em] ${lateCount ? "text-orange-night" : ""}`}><Tick value={lateCount} memoKey="home-late" /></span>
+                </BentoCard>
+              </BentoGrid>
             </BlurFade>
             <BlurFade introKey="home-cta" delay={0.05} duration={0.26} offset={4} blur="0px">
             {collect.length > 0
@@ -160,27 +164,34 @@ export default async function DashboardPage() {
 
       {latest && summary && (
         <>
-          <BlurFade introKey="home-money" delay={0.09} duration={0.26} offset={4} blur="0px" className="grid grid-cols-2 gap-3" aria-label="Uang">
-            <Link href={`/kas/${slug}`} className="card press p-3.5">
-              <Money short animate memoKey="home-saldo" value={summary.closingBalance} className="block text-[1.35rem] leading-none font-medium" />
-              <span className="eyebrow mt-2 block text-ink-soft">Saldo kas</span>
-            </Link>
-            <Link href={`/kas/${slug}?tab=rent`} className="card press p-3.5">
-              <Money short animate memoKey="home-ditunggu" value={unpaidTotal} className="block text-[1.35rem] leading-none font-medium" />
-              <span className="eyebrow mt-2 block text-ink-soft">Masih ditunggu</span>
-            </Link>
+          <BlurFade introKey="home-money" delay={0.09} duration={0.26} offset={4} blur="0px" aria-label="Uang">
+            <BentoGrid>
+              <BentoCard href={`/kas/${slug}`} Icon={IconWallet} cta="Buku kas" name="Saldo kas">
+                <Money short animate memoKey="home-saldo" value={summary.closingBalance} className="block text-[1.35rem] leading-none font-medium" />
+              </BentoCard>
+              <BentoCard href={`/kas/${slug}?tab=rent`} Icon={IconReceipt} cta="Lihat" name="Masih ditunggu">
+                <Money short animate memoKey="home-ditunggu" value={unpaidTotal} className="block text-[1.35rem] leading-none font-medium" />
+              </BentoCard>
+            </BentoGrid>
           </BlurFade>
 
-          <BlurFade introKey="home-rent" delay={0.12} duration={0.24} offset={0} blur="0px" className="card mt-3 flex items-center gap-4" aria-labelledby="rent-title">
-            <RentGauge value={pct} className="size-20 shrink-0 text-base" />
-            <div className="min-w-0 flex-1">
-              <h2 id="rent-title" className="eyebrow mb-2.5 text-ink-soft">Sewa masuk · {label}</h2>
-              <RentProgress rooms={rentRooms} />
-              <p className="mt-2 text-sm text-ink-soft">
-                <b className="num font-semibold text-ink"><Tick value={rentPaid} memoKey="home-rentpaid" /></b> dari {rentRooms.length} kamar sudah bayar
-                {unpaidTotal > 0 && <>, <span className="num">{rupiah(unpaidTotal)}</span> lagi</>}
-              </p>
-            </div>
+          {/* Rent collected: Magic UI's Animated Circular Progress Bar is the card's centrepiece. */}
+          <BlurFade introKey="home-rent" delay={0.12} duration={0.24} offset={0} blur="0px" className="mt-3">
+            <Link href={`/kas/${slug}?tab=rent`} aria-labelledby="rent-title"
+              className="group card press flex items-center gap-4 transition-[background-color,scale] hover:bg-cream active:bg-cream">
+              <RentGauge value={pct} className="size-24 shrink-0 text-lg" />
+              <div className="min-w-0 flex-1">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <h2 id="rent-title" className="eyebrow text-ink-soft">Sewa masuk · {label}</h2>
+                  <IconChevronRight width={16} className="shrink-0 text-ink-soft transition-transform duration-200 pointer-fine:group-hover:translate-x-0.5" />
+                </div>
+                <RentProgress rooms={rentRooms} />
+                <p className="mt-2 text-sm text-ink-soft">
+                  <b className="num font-semibold text-ink"><Tick value={rentPaid} memoKey="home-rentpaid" /></b> dari {rentRooms.length} kamar sudah bayar
+                  {unpaidTotal > 0 && <>, <span className="num">{rupiah(unpaidTotal)}</span> lagi</>}
+                </p>
+              </div>
+            </Link>
           </BlurFade>
 
           <BlurFade introKey="home-collect" delay={0.14} duration={0.24} offset={0} blur="0px" className="mt-4"><CollectCard items={collect} /></BlurFade>

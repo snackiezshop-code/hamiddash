@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import type { ExpenseCategory, Repeat } from "@/generated/prisma/enums";
 import { completeReminder, deleteReminder, reopenReminder, updateReminder } from "@/app/actions";
 import { dateInputValue, formatDate, rupiah } from "@/lib/format";
-import { INCOME_TAG, REPEAT_LABEL, dueLabel } from "@/lib/reminder-items";
+import { INCOME_TAG, dueLabel, repeatLabel } from "@/lib/reminder-items";
 import { errorDetails, reportClientIssue } from "@/lib/client-log";
 import { EXPENSE_META, IconBadge, taskCategoryMeta } from "./kit";
 import { Field, Sheet } from "./kit-client";
@@ -52,7 +52,7 @@ export function ReminderList({ items, rooms }: { items: ReminderItem[]; rooms: {
           const meta = metaOf(r);
           const details = [
             r.amount ? rupiah(r.amount) : null,
-            r.repeat !== "NONE" ? REPEAT_LABEL[r.repeat] : null,
+            r.repeat !== "NONE" ? repeatLabel(r) : null,
             r.roomNumber ? `Kamar ${r.roomNumber}` : null,
           ].filter(Boolean).join(" · ");
           return (
