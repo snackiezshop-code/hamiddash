@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils"
 // - Each word holds still for `hold` seconds, so a wordmark mostly reads as itself. Only the short
 //   morph runs on animation frames; the original ran every frame without stopping.
 // - The threshold filter applies only during a morph, so text at rest keeps its anti-aliasing.
+// - The threshold is gentler (alpha × 20 − 6 instead of × 255 − 140) and the blur scales with the
+//   font size. Magic UI's values were made for 40pt type; at the header's 22px the word vanished
+//   mid-morph. Now the letters visibly thicken, run together and re-form as the next word.
+// - A morph takes 1.6s by default.
 // - The box is sized by the longest word, so the layout never jumps.
 // - The filter id is unique per instance.
 // - Under Reduce Motion the first word stays put.
@@ -23,7 +27,7 @@ type MorphingTextProps = {
   className?: string
 }
 
-export function MorphingText({ texts, hold = 6, morph = 1.2, className }: MorphingTextProps) {
+export function MorphingText({ texts, hold = 6, morph = 1.6, className }: MorphingTextProps) {
   const boxRef = useRef<HTMLSpanElement>(null)
   const aRef = useRef<HTMLSpanElement>(null)
   const bRef = useRef<HTMLSpanElement>(null)
@@ -38,6 +42,9 @@ export function MorphingText({ texts, hold = 6, morph = 1.2, className }: Morphi
     if (!box || !a || !b || words.length < 2) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
+    // Magic UI tuned its blur for 40pt type. Scale it to this size (0.3 at the header's 22px),
+    // so small text melts visibly instead of blurring straight out of sight.
+    const scale = Math.min(1, parseFloat(getComputedStyle(box).fontSize) / 72)
     let i = 0, raf = 0, timer = 0
     const rest = () => {
       box.style.filter = ""
@@ -59,9 +66,9 @@ export function MorphingText({ texts, hold = 6, morph = 1.2, className }: Morphi
           return
         }
         const g = 1 - f
-        b.style.filter = `blur(${Math.min(8 / f - 8, 100)}px)`
+        b.style.filter = `blur(${Math.min((8 / f - 8) * scale, 40)}px)`
         b.style.opacity = `${Math.pow(f, 0.4)}`
-        a.style.filter = `blur(${Math.min(8 / g - 8, 100)}px)`
+        a.style.filter = `blur(${Math.min((8 / g - 8) * scale, 40)}px)`
         a.style.opacity = `${Math.pow(g, 0.4)}`
         raf = requestAnimationFrame(step)
       }
@@ -80,7 +87,7 @@ export function MorphingText({ texts, hold = 6, morph = 1.2, className }: Morphi
       <svg aria-hidden className="absolute h-0 w-0">
         <defs>
           <filter id={filterId}>
-            <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140" />
+            <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -6" />
           </filter>
         </defs>
       </svg>

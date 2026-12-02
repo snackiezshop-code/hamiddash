@@ -51,7 +51,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <QuickAddProvider data={quickAdd}>
       <AppHeader cashHref={cashHref} dueCount={dueCount} notifications={notifications} />
       {/* One column on every screen size, at most 560px wide. */}
-      <div className="mx-auto max-w-[560px] pt-5 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
+      <div className="mx-auto max-w-[560px] pt-5 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
         <main className="min-w-0">{children}</main>
         <PageTabs cashHref={cashHref} />
       </div>

@@ -11,8 +11,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme="dark"
       position="bottom-center"
       visibleToasts={1}
-      offset={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
-      mobileOffset={{ bottom: "calc(1rem + env(safe-area-inset-bottom))", left: "1rem", right: "1rem" }}
+      offset={{ bottom: "calc(5.75rem + env(safe-area-inset-bottom))" }}
+      mobileOffset={{ bottom: "calc(5.75rem + env(safe-area-inset-bottom))", left: "1rem", right: "1rem" }}
       // pointer-events-auto: a Radix/Base UI modal sets pointer-events:none on <body>; the toast's
       // Batalkan must still work over an open sheet.
       className="toaster group pointer-events-auto"

@@ -84,13 +84,13 @@ Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto oran
 ## Layout
 
 - **One column on every screen size**, `max-w-[560px]`, centred. No sidebar.
-- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle with the **HamidKost.** wordmark beside it (set like the Login title; together they link to Ringkasan). The wordmark is Magic UI Morphing Text: it rests 9s, then melts into "Mujair 12." for 2.5s and back. Login does the same at 4s and 2s. On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
+- **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle with the **HamidKost.** wordmark beside it (set like the Login title; together they link to Ringkasan). The wordmark is Magic UI Morphing Text: it rests 9s, then melts into "Mujair 12." for 2.5s and back. A morph takes 1.6s. The alpha threshold is gentler (×20 − 6) and the blur scales with font size (fontSize / 72), so at 22px the letters thicken, run together and re-form instead of vanishing. Login does the same at 4s and 2s. On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
 - **The band** (`band` utility) runs full-bleed from inside the column: `margin-inline: calc(50% - 50vw)` with matching padding. Each screen's first element is a band with `-mt-5`, so it joins the header. `PageHeader` renders it, with an optional `back` link row. Ringkasan draws its own.
-- **Page dock** at the end of each page (Magic UI Dock, since 2026-12-02): icons in a grey pill (`bg-card`), in the order Ringkasan (House), Pengingat (AlarmClock), Kamar (DoorOpen), Buku kas (Wallet).
-  - The current page is the black circle.
+- **Floating page dock** (Magic UI Dock, 2026-12-02): a black pill (`bg-night/90`, blurred, `shadow-float`) fixed 0.75rem above the bottom safe area, floating above Safari's toolbar. The Admin chose this over the old rule against a fixed bottom bar.
+  - Ringkasan, Pengingat, Kamar and Buku kas show as icons (House, AlarmClock, DoorOpen, Wallet). The current page is the white circle; the others are white at 72%.
+  - The page keeps 6.5rem free at the bottom and toasts sit 5.75rem up, so neither the last row nor a toast is covered.
   - With a mouse the icons swell from 48 to 64px as the pointer passes, and the name shows as a tooltip. On touch they shrink a little when pressed.
   - The name is the link's accessible name.
-  - **No fixed bottom bar** (it breaks in iOS Safari).
 - Spacing on Tailwind's 4px scale. Card padding `p-4`. Tap targets are at least 44px. Buttons are 48px, inputs 56px.
 
 ## Elevation & Depth
