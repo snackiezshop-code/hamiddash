@@ -86,11 +86,12 @@ Legacy names (`terra`, `terra-strong`, `terra-soft`, `flag`) still map onto oran
 - **One column on every screen size**, `max-w-[560px]`, centred. No sidebar.
 - **Header:** sticky, black. On the left, the grid logo in a raised-black 44px circle with the **HamidKost.** wordmark beside it (set like the Login title; together they link to Ringkasan). The wordmark is Magic UI Morphing Text: it rests 9s, then melts into "Mujair 12." for 2.5s and back. A morph takes 1.6s. The alpha threshold is gentler (×20 − 6) and the blur scales with font size (fontSize / 72), so at 22px the letters thicken, run together and re-form instead of vanishing. Login does the same at 4s and 2s. On the right, the bell in a raised-black circle and **AD** in a white circle, which opens the menu sheet. An orange dot on AD means something is due. iOS `themeColor` is black to match.
 - **The band** (`band` utility) runs full-bleed from inside the column: `margin-inline: calc(50% - 50vw)` with matching padding. Each screen's first element is a band with `-mt-5`, so it joins the header. `PageHeader` renders it, with an optional `back` link row. Ringkasan draws its own.
-- **Floating page dock** (Magic UI Dock, 2026-12-02): a black pill (`bg-night/90`, blurred, `shadow-float`) fixed 0.75rem above the bottom safe area, floating above Safari's toolbar. The Admin chose this over the old rule against a fixed bottom bar.
-  - Ringkasan, Pengingat, Kamar and Buku kas show as icons (House, AlarmClock, DoorOpen, Wallet). The current page is the white circle; the others are white at 72%.
+- **Liquid glass tab bar** (2026-12-07, replaced the black Magic UI dock): WhatsApp's iOS 26 layout, glass tuned to Hatam Alijanpour's "Liquid Glass UI – A Soft Motion Experiment" (liquidglassdesign.com), rules from xenitV1/liquid-glass-skill. One capsule fixed 0.75rem above the bottom safe area, up to 400px wide with 1rem side margins. It is the only glass in the app: glass is for chrome, never for cards.
+  - The glass (`liquid-glass` in globals.css) is thick and clear: a 50→30% white tint over `blur(14px) saturate(200%) brightness(1.05)`, so what passes behind shows through softened and richer. A specular line runs along the top-left and bottom-right, a white glow pools inside the rim, a faint cool shade sits low inside, and a soft blue-black shadow falls underneath.
+  - Ringkasan, Pengingat, Kamar and Buku kas sit on equal widths as a 24px icon (House, AlarmClock, DoorOpen, Wallet) over an 11px label. The current page is ink and semibold inside a bright glass bubble (`liquid-lens`) with its own rim, glow and small shadow. The bubble glides to the tapped tab on a soft spring (`layoutId`, bounce 0.3, 0.55s) and swells to 107% while pressed. The other tabs are ink-soft. Selected stays ink, not cobalt, because cobalt is used once per screen.
+  - Pressing shrinks a tab's content to 96%. No magnification and no tooltips, since the labels are visible.
+  - Under Reduce Transparency, or without `backdrop-filter`, the bar turns solid white. No real refraction: the bending needs `backdrop-filter: url()`, which Safari (the Admin's iPhone) doesn't run.
   - The page keeps 6.5rem free at the bottom and toasts sit 5.75rem up, so neither the last row nor a toast is covered.
-  - With a mouse the icons swell from 48 to 64px as the pointer passes, and the name shows as a tooltip. On touch they shrink a little when pressed.
-  - The name is the link's accessible name.
 - Spacing on Tailwind's 4px scale. Card padding `p-4`. Tap targets are at least 44px. Buttons are 48px, inputs 56px.
 
 ## Elevation & Depth
@@ -231,10 +232,10 @@ The Admin set aside this file's old "no decoration / no count-up" rules for Magi
 
 - **Bento Grid** (Ringkasan, `shadcn/bento-grid.tsx`):
   - Every number card follows Magic UI's layout: icon, arrow, value, name, description, with each card a single link.
-  - On the band, "Kamar belum bayar" is the tall card, "Tagih sekarang" is cobalt with the Shine Border, and "Pengingat telat" is night. Saldo kas and Masih ditunggu are grey cards on white.
+  - On the band, "Kamar belum bayar" is the tall card, "Tagih sekarang" is cobalt with the Shine Border, and "Pengingat telat" is night. Pengingat telat counts late rent plus your own reminders past their date; payment promises are left out because a broken promise already shows as late rent. The description splits it, e.g. "1 sewa · 2 tagihan". Saldo kas and Masih ditunggu are grey cards on white.
   - With a mouse, hovering lifts the text, shrinks the icon and slides the call to action up.
 - **Typing Animation:** "Selamat pagi, Admin." types at 42ms per letter after 180ms, once per session (`TypedHeading`). A hidden copy holds the size, and the caret disappears when it finishes.
-- **Light Rays** (Magic UI, replaced Dither 2026-12-02): eight soft cobalt beams hang from the header behind the Ringkasan band, each fading and swaying on a ~12s cycle over two faint glows. The rays come from a seeded generator, so the server and the browser draw them the same. Under Reduce Motion only the glows remain.
+- **Hexagon Pattern** (Magic UI, replaced Light Rays 2026-12-07): a faint white honeycomb (22px cells, 3px gaps, white at 13%) behind the Ringkasan band, with six cells filled in cobalt at 30%. A radial mask keeps it to the top right and fades it out before the cards. It is still, so there is nothing to turn off under Reduce Motion.
 - **Animated Circular Progress Bar:** the 96px gauge that leads the "Sewa masuk" card, which is now one link to the rent tab.
 
 ### Rules

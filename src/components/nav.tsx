@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { motion } from "motion/react";
 import { logout } from "@/app/actions";
 import { IconAlarmClock, IconChevronRight, IconDoor, IconHome, IconLogout, IconWallet, type AppIcon } from "./icons";
-import { Dock, DockIcon } from "./shadcn/dock";
 import { MorphingText } from "./shadcn/morphing-text";
 import { useQuickAdd } from "./quick-add";
 import { Sheet, handoffSheets } from "./kit-client";
@@ -140,35 +140,36 @@ function MenuSheet({ open, onClose, cashHref, dueCount }: NavProps & { open: boo
   );
 }
 
-// Floating dock (Magic UI Dock): the same four pages as the menu as icons, in a black pill that
-// floats at the bottom of the screen above Safari's toolbar and the home indicator (the Admin's
-// choice, 2026-12-02; it used to sit after the content). Pengingat is second because it's checked
-// most after Ringkasan. The current page is the white circle. With a mouse the icons swell as it
-// passes. The name shows as a tooltip on hover and is the link's accessible name. Toasts sit above
-// it, and the page leaves room at the bottom so the last row is never hidden.
+// Floating tab bar in liquid glass, like WhatsApp's on iOS 26 (the Admin's choice, 2026-12-07; it was a
+// black Magic UI dock before): one milky glass capsule floating at the bottom of the screen above Safari's
+// toolbar and the home indicator, the four pages as icon + short label on equal widths. The current page
+// sits in a bright glass bubble that glides to the tapped tab on a soft spring and swells while pressed
+// (glass tuned to the "Soft Motion Experiment" reference the Admin picked). Pengingat is second because it's checked most
+// after Ringkasan. Toasts sit above it, and the page leaves room at the bottom so the last row is never hidden.
 export function PageTabs({ cashHref }: { cashHref: string }) {
   const { isOn, onTap } = useNavHighlight();
   return (
     <nav aria-label="Pindah halaman"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center">
-      <Dock iconSize={48} iconMagnification={64} iconDistance={130}
-        className="pointer-events-auto bg-night/90 shadow-float backdrop-blur-md backdrop-saturate-150">
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
+      <ul className="liquid-glass pointer-events-auto flex h-16 w-full max-w-[400px] items-stretch rounded-full p-1">
         {withTo(cashHref).map((p) => {
           const on = isOn(p.href);
           return (
-            <DockIcon key={p.href} className={on ? "bg-white text-night" : "text-white/72"}>
-              <Link href={p.to} aria-label={p.label} aria-current={on ? "page" : undefined} onClick={onTap(p.href)}
-                className={`peer grid size-full place-items-center rounded-full transition-[background-color,color,scale] duration-[120ms] active:scale-90 ${
-                  on ? "" : "hover:bg-night-hover hover:text-white active:bg-night-hover"}`}>
-                <p.icon width={22} />
+            <li key={p.href} className="relative flex-1">
+              {on && (
+                <motion.span layoutId="tab-lens" aria-hidden className="liquid-lens absolute inset-0 rounded-full"
+                  transition={{ type: "spring", bounce: 0.3, duration: 0.55 }} />
+              )}
+              <Link href={p.to} aria-current={on ? "page" : undefined} onClick={onTap(p.href)}
+                className={`relative z-[2] flex h-full flex-col items-center justify-center gap-0.5 rounded-full transition-[color,scale] duration-[120ms] active:scale-[0.96] ${
+                  on ? "text-ink" : "text-ink-soft pointer-fine:hover:text-ink"}`}>
+                <p.icon width={24} strokeWidth={on ? 2.25 : 1.9} />
+                <span className={`text-[0.6875rem] leading-none whitespace-nowrap ${on ? "font-semibold" : "font-medium"}`}>{p.label}</span>
               </Link>
-              <span aria-hidden className="pointer-events-none absolute -top-9 hidden rounded-full bg-night px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-150 pointer-fine:block pointer-fine:peer-hover:opacity-100">
-                {p.label}
-              </span>
-            </DockIcon>
+            </li>
           );
         })}
-      </Dock>
+      </ul>
     </nav>
   );
 }
