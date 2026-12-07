@@ -14,7 +14,7 @@ import { PromiseButton } from "@/components/promise";
 import { startPeriod } from "@/app/actions";
 import { RentGauge, RentProgress, Tick, TypedHeading } from "@/components/motion";
 import { BentoCard, BentoGrid } from "@/components/shadcn/bento-grid";
-import { LightRays } from "@/components/shadcn/light-rays";
+import { HexagonPattern } from "@/components/shadcn/hexagon-pattern";
 import { BlurFade } from "@/components/shadcn/blur-fade";
 import { ShineBorder } from "@/components/shadcn/shine-border";
 import { SubmitButton } from "@/components/forms";
@@ -38,11 +38,14 @@ const ROOM_LEGEND: { label: string; className: string; style?: CSSProperties }[]
   { label: "Rusak", className: "", style: { background: "repeating-linear-gradient(135deg, var(--color-card) 0 2px, var(--color-ink) 2px 3px)" } },
 ];
 
+// Honeycomb cells lit in cobalt behind the band ([col, row] on the pattern's grid).
+const HEX_LIT: [number, number][] = [[7, 0], [8, 1], [6, 1], [8, 3], [5, 0], [7, 2]];
+
 export default async function DashboardPage() {
   await ensureCurrentPeriod();
   const now = todayJakarta();
   const soon = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-  const [latest, rooms, upcoming, lateCount, rent, promises, annual] = await Promise.all([
+  const [latest, rooms, upcoming, lateOwn, rent, promises, annual] = await Promise.all([
     getLatestPeriod(),
     db.room.findMany({ orderBy: { number: "asc" }, include: drawerRoomInclude }),
     // Payment promises have their own card below, so they stay out of this list.
@@ -50,7 +53,9 @@ export default async function DashboardPage() {
       where: { isDone: false, OR: [{ tag: null }, { tag: { not: PROMISE_TAG } }] },
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }], take: 4,
     }),
-    db.reminder.count({ where: { isDone: false, dueDate: { lt: now } } }),
+    // Your own reminders past their date. Payment promises are left out: a lapsed promise comes back
+    // as late rent in `rent` below, so counting it here too would count it twice.
+    db.reminder.count({ where: { isDone: false, dueDate: { lt: now }, OR: [{ tag: null }, { tag: { not: PROMISE_TAG } }] } }),
     dueReminders(now),
     openPromises(now),
     annualStates(now),
@@ -89,6 +94,12 @@ export default async function DashboardPage() {
         return { rent: a.rent, remaining: a.remaining, paid: a.paid, partial: a.partial, termLabel: a.termLabel };
       })() : null,
     }));
+  // "Pengingat telat": rent past its due date plus your own reminders past theirs, so the card agrees
+  // with what's late on the Pengingat page (it used to count only your own reminders, so a tenant
+  // three days late still showed 0).
+  const lateRent = rent.filter((r) => r.daysUntilDue < 0).length;
+  const lateCount = lateRent + lateOwn;
+
   // Yearly rent coming up (8 to 30 days away); from 7 days it's in Tagih sekarang instead.
   const annualSoon = [...annual.values()].filter((a) => !a.partial && a.daysUntilDue > 7 && a.daysUntilDue <= 30);
 
@@ -117,9 +128,10 @@ export default async function DashboardPage() {
       {/* The night band: greeting and the numbers that matter, ending on one white pill. Cobalt marks the
           one card to act on (Tagih sekarang); everything else is raised black. */}
       <section className="band relative isolate -mt-5 mb-6 overflow-hidden pt-3 pb-7" aria-label="Ringkasan bulan ini">
-        {/* Magic UI Light Rays: soft cobalt beams hanging from the header that fade and sway behind
-            the band. Under Reduce Motion only the still glow remains. */}
-        <LightRays className="-z-10" color="rgba(128, 134, 255, 0.95)" count={8} blur={28} speed={12} length="95%" />
+        {/* Magic UI Hexagon Pattern: a faint white honeycomb behind the greeting with a few cells lit in
+            cobalt, strongest at the top right and fading out before the cards. Still, so nothing to reduce. */}
+        <HexagonPattern radius={22} gap={3} hexagons={HEX_LIT}
+          className="-z-10 fill-[#8086FF]/30 stroke-white/[0.13] [mask-image:radial-gradient(120%_80%_at_100%_0%,#000_10%,transparent_70%)]" />
         <p className="eyebrow text-white/72">{HARI[now.getUTCDay()]} / {now.getUTCDate()} {MONTHS_SHORT[now.getUTCMonth()]}</p>
         <TypedHeading text={`Selamat ${greeting},\nAdmin.`} className="h-display mt-2 text-[2.5rem] leading-[0.95]" />
 
@@ -136,7 +148,8 @@ export default async function DashboardPage() {
                   background={collect.length > 0 ? <ShineBorder borderWidth={2} duration={10} shineColor={["#FFFFFF", "var(--color-orange)"]} /> : undefined}>
                   <span className="num text-[1.85rem] leading-none font-medium tracking-[-0.03em]"><Tick value={collect.length} memoKey="home-collect" /></span>
                 </BentoCard>
-                <BentoCard tone="night" href="/pengingat" Icon={IconAlarmClock} cta="Buka" name="Pengingat telat">
+                <BentoCard tone="night" href="/pengingat" Icon={IconAlarmClock} cta="Buka" name="Pengingat telat"
+                  description={lateCount ? [lateRent ? `${lateRent} sewa` : null, lateOwn ? `${lateOwn} tagihan` : null].filter(Boolean).join(" · ") : undefined}>
                   <span className={`num text-[1.85rem] leading-none font-medium tracking-[-0.03em] ${lateCount ? "text-orange-night" : ""}`}><Tick value={lateCount} memoKey="home-late" /></span>
                 </BentoCard>
               </BentoGrid>
